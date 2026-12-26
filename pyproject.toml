@@ -1,5 +1,14 @@
 [project]
 name = "claim-email-extractor"
 version = "0.1.0"
-requires-python = ">=3.12"
-dependencies = []
+requires-python = ">=3.15"
+dependencies = [
+    "openai>=3.76.1",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

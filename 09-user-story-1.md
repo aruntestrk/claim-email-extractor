@@ -32,7 +32,7 @@ Chain-of-thought, injection defence, PII masking, cost logging, FastAPI, Vercel 
 ## Steps (together)
 | Step | What | Tools | Piyush refresh | Time |
 |---|---|---|---|---|
-| 1 | Machine setup | Python 3.12, uv, VS Code, Git | none | 30m |
+| 1 | Machine setup | Python 3.15, uv, VS Code, Git | none | 30m |
 | 2 | API key in .env | OpenAI account, python-dotenv | S15 Configuring Your OpenAI Account | 20m |
 | 3 | First API call, print reply + tokens | openai | S15 Invoking OpenAI APIs with Python | 45m |
 | 4 | Repo, one passing test, GitHub Actions | GitHub, pytest | none | 1h |
