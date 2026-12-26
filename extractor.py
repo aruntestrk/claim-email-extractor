@@ -4,9 +4,11 @@ Claim email extractor: turns an insurance claim email into a JSON record.
 What it does
     1. Takes the text of a claim email.
     2. Sends it to an OpenAI model together with SYSTEM_PROMPT.
-    3. Returns the model's reply, which should be JSON with these fields:
-       claim_type, policy_number, incident_date, report_date,
+    3. Checks the reply against the ClaimRecord model, which has these
+       fields: claim_type, policy_number, incident_date, report_date,
        description and amount.
+    4. If the check fails, sends the error back and asks once more.
+    5. Returns a ClaimRecord, or raises a clear error after two failures.
 
 The prompt
     - Names each field and its format, and asks for JSON only.
@@ -15,17 +17,20 @@ The prompt
       copies the example, so it must look exactly like a real reply.
 
 Not done yet
-    The reply is returned as plain text and is not checked. A Pydantic
-    ClaimRecord model and one retry are the next step.
+    An empty email is still sent to the model, and API errors or a missing
+    key are not handled.
 
 How to run
     uv run python extractor.py
     This reads OPENAI_API_KEY from .env and makes one paid API call
-    using the sample email at the bottom of this file.
+    (two if the first reply fails the check) using the sample email at the
+    bottom of this file.
 """
 
 from dotenv import load_dotenv
 from openai import OpenAI
+from pydantic import ValidationError
+
 from models.claimrecord import ClaimRecord
 
 
@@ -65,28 +70,57 @@ Example reply:
 
 
 def extract_claim(email_text: str) -> ClaimRecord:
-    """Send one claim email to the model and return its reply.
+    """Extract a checked claim record from one email, retrying once.
 
     Args:
         email_text: the email, including its subject and date.
 
     Returns:
-        The reply text. It is expected to be JSON but is not checked yet.
+        A ClaimRecord that passed all the checks.
+
+    Raises:
+        ValueError: if both replies fail the checks.
     """
     load_dotenv()
     client = OpenAI()
-    response = client.chat.completions.create(
-        model="gpt-6-luna",
-        
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": email_text},
-        ],
-    )
-    raw_json = response.choices[0].message.content
-    record = ClaimRecord.model_validate_json(raw_json)
-   
-    return record
+
+    # The model remembers nothing between calls. This list is the whole
+    # conversation, and all of it is sent every time.
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": email_text},
+    ]
+
+    # Two attempts: the first try and one retry. A fixed limit stops an email
+    # that can never pass (no policy number, say) from costing money forever.
+    for attempt in range(2):
+        response = client.chat.completions.create(
+            model="gpt-6-luna",
+            messages=messages,
+        )
+        # content can be None (a refusal, for example); "" fails the check.
+        raw_json = response.choices[0].message.content or ""
+
+        try:
+            # Parses the JSON and applies every rule in ClaimRecord.
+            # Returning here ends the loop, so a good reply costs one call.
+            return ClaimRecord.model_validate_json(raw_json)
+        except ValidationError as error:
+            # Show the model its own reply and what was wrong with it.
+            messages.append({"role": "assistant", "content": raw_json})
+            messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        f"That reply failed validation:\n{error}\n"
+                        "Reply with corrected JSON only. Do not invent values: "
+                        "if something is not in the email, use null."
+                    ),
+                }
+            )
+
+    # Reached only when both attempts failed.
+    raise ValueError(f"Could not extract a valid record. Raw reply:\n{raw_json}")
 
 
 if __name__ == "__main__":
@@ -98,5 +132,8 @@ if __name__ == "__main__":
     The repair quote came back at $1,450.00. Please let me know what else you need.
     """
 
-    result = extract_claim(sample_email)
-    print(result)
+    # Show a failed extraction as a short message, not a traceback.
+    try:
+        print(extract_claim(sample_email))
+    except ValueError as error:
+        raise SystemExit(str(error))
