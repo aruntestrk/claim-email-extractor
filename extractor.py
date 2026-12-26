@@ -102,7 +102,8 @@ def extract_claim(email_text: str) -> ClaimRecord:
             model="gpt-6-luna",
             messages=messages,
         )
-        # stderr keeps normal output to the record alone.
+        # Every call is billed by tokens, so show the usage of each attempt, retry
+        # included. stderr keeps normal output to the record alone.
         print(f"Attempt {attempt + 1}: {response.usage.total_tokens} tokens", file=sys.stderr)
         # content can be None (a refusal, for example); "" fails the check.
         raw_json = response.choices[0].message.content or ""
@@ -146,7 +147,7 @@ if __name__ == "__main__":
 
     # Show a failed extraction as a short message, not a traceback.
     try:
-        print(extract_claim(email_text))
+        print(extract_claim(email_text).model_dump_json(indent=2))
     except ValueError as error:
         raise SystemExit(str(error))
     # OpenAIError is the base class of the library's errors: a missing or wrong
