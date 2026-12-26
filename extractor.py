@@ -16,20 +16,19 @@ The prompt
     - Shows one example email and reply (one-shot prompting). The model
       copies the example, so it must look exactly like a real reply.
 
-Not done yet
-    An empty email is still sent to the model, and API errors or a missing
-    key are not handled.
+Errors
+    An empty email, a reply that fails twice, a missing or wrong API key and
+    API failures each stop the script with a short message.
 
 How to run
-    uv run python extractor.py
-    This reads OPENAI_API_KEY from .env and makes one paid API call
-    (two if the first reply fails the check) using the sample email at the
-    bottom of this file.
+    uv run python extractor.py samples/email_01.txt
+    This reads OPENAI_API_KEY from .env and makes one paid API call, or two if
+    the first reply fails the check.
 """
 import sys
 from pathlib import Path
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 from pydantic import ValidationError
 
 from models.claimrecord import ClaimRecord
@@ -80,13 +79,14 @@ def extract_claim(email_text: str) -> ClaimRecord:
         A ClaimRecord that passed all the checks.
 
     Raises:
-        ValueError: if both replies fail the checks.
+        ValueError: if the email is empty or both replies fail the checks.
     """
+    # Checked first, so a blank email never costs an API call.
+    if not email_text.strip():
+        raise ValueError("The email is empty, so the model was not called.")
+
     load_dotenv()
     client = OpenAI()
-
-    if not email_text or not email_text.strip():
-        raise ValueError("Email content is empty and LLM will not be invoked.")
 
     # The model remembers nothing between calls. This list is the whole
     # conversation, and all of it is sent every time.
@@ -147,3 +147,8 @@ if __name__ == "__main__":
         print(extract_claim(email_text))
     except ValueError as error:
         raise SystemExit(str(error))
+    # OpenAIError is the base class of the library's errors: a missing or wrong
+    # key, rate limits and network failures. Catching only this (not Exception)
+    # means a bug in our own code still shows its full traceback.
+    except OpenAIError as error:
+        raise SystemExit(f"Could not reach the model: {error}")
