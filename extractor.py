@@ -26,7 +26,8 @@ How to run
     (two if the first reply fails the check) using the sample email at the
     bottom of this file.
 """
-
+import sys
+from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 from pydantic import ValidationError
@@ -84,6 +85,9 @@ def extract_claim(email_text: str) -> ClaimRecord:
     load_dotenv()
     client = OpenAI()
 
+    if not email_text or not email_text.strip():
+        raise ValueError("Email content is empty and LLM will not be invoked.")
+
     # The model remembers nothing between calls. This list is the whole
     # conversation, and all of it is sent every time.
     messages = [
@@ -124,16 +128,22 @@ def extract_claim(email_text: str) -> ClaimRecord:
 
 
 if __name__ == "__main__":
-    sample_email = """
-    Subject: Fender bender - Policy POL-99104
-    Date: 2026-06-02
+   
+    # TODO 1: if no file path was given, exit with a usage message
+    if len(sys.argv) < 2:
+        print("Usage: python extractor.py <path-to-email-file>", file=sys.stderr)
+        sys.exit(1)
 
-    Hello, my name is Alex Smith. On June 1, 2026, someone rear-ended my car at a red light. 
-    The repair quote came back at $1,450.00. Please let me know what else you need.
-    """
+    # TODO 2: read the file's text
+    email_path = Path(sys.argv[1])
+    if not email_path.is_file():
+        print(f"Error: file not found: {email_path}", file=sys.stderr)
+        sys.exit(1)
+
+    email_text = email_path.read_text(encoding="utf-8")
 
     # Show a failed extraction as a short message, not a traceback.
     try:
-        print(extract_claim(sample_email))
+        print(extract_claim(email_text))
     except ValueError as error:
         raise SystemExit(str(error))
