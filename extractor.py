@@ -29,7 +29,7 @@ Example reply:
   "claim_type": "home",
   "policy_number": "POL-88412",
   "incident_date": "2026-05-13",
-  "report_date": "its the date of the email",
+  "report_date": "2026-05-14",
   "description": "A pipe burst under the kitchen sink and flooded the floor.",
   "amount": null
 }
