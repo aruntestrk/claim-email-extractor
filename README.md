@@ -9,6 +9,18 @@ Project 1 of my move back into development with agentic AI. I'm building it step
 - **In:** a claim email as plain text, sent to POST /extract.
 - **Out:** a ClaimRecord as JSON: claim type, policy number, incident date, report date, description, amount and late_report, with names, emails and phone numbers masked.
 
+## Try it
+
+Live API docs: https://claim-email-extractor.vercel.app/docs
+
+`POST /extract` needs an `X-API-Key` header (the **Authorize** button in the docs). Send made-up emails only.
+
+To run it locally, put `OPENAI_API_KEY` and `APP_API_KEY` in `.env` (see `.env.example`), then:
+
+```bash
+uv run fastapi dev api/claim_api.py
+```
+
 ## Where the work is tracked
 
 Each user story is a GitHub issue with acceptance criteria, a main flow, alternative flows and a step checklist. Start with issue #1.
