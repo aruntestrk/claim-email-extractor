@@ -26,6 +26,7 @@ How to run
 
 from dotenv import load_dotenv
 from openai import OpenAI
+from models.claimrecord import ClaimRecord
 
 
 
@@ -63,7 +64,7 @@ Example reply:
 
 
 
-def extract_claim(email_text: str) -> str:
+def extract_claim(email_text: str) -> ClaimRecord:
     """Send one claim email to the model and return its reply.
 
     Args:
@@ -82,7 +83,10 @@ def extract_claim(email_text: str) -> str:
             {"role": "user", "content": email_text},
         ],
     )
-    return response.choices[0].message.content
+    raw_json = response.choices[0].message.content
+    record = ClaimRecord.model_validate_json(raw_json)
+   
+    return record
 
 
 if __name__ == "__main__":

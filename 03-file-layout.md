@@ -24,7 +24,7 @@ claim-email-extractor/
 | Field | Type | Rule |
 | --- | --- | --- |
 | claim_type | text | One of: motor, home, travel, other |
-| policy_number | text | As written in the email, or null if missing |
+| policy_number | text | Required, as written in the email |
 | incident_date | date | YYYY-MM-DD |
 | report_date | date | YYYY-MM-DD, the date of the email |
 | description | text | One or two sentences, personal details masked |
