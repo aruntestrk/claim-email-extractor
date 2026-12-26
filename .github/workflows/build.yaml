@@ -1,0 +1,15 @@
+mkdir -p .github/workflows
+cat > .github/workflows/test.yml <<'EOF'
+name: tests
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run python -m pytest -v
+EOF
