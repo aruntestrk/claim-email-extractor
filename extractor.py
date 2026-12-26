@@ -1,3 +1,28 @@
+"""
+Claim email extractor: turns an insurance claim email into a JSON record.
+
+What it does
+    1. Takes the text of a claim email.
+    2. Sends it to an OpenAI model together with SYSTEM_PROMPT.
+    3. Returns the model's reply, which should be JSON with these fields:
+       claim_type, policy_number, incident_date, report_date,
+       description and amount.
+
+The prompt
+    - Names each field and its format, and asks for JSON only.
+    - Asks for null when something is not in the email.
+    - Shows one example email and reply (one-shot prompting). The model
+      copies the example, so it must look exactly like a real reply.
+
+Not done yet
+    The reply is returned as plain text and is not checked. A Pydantic
+    ClaimRecord model and one retry are the next step.
+
+How to run
+    uv run python extractor.py
+    This reads OPENAI_API_KEY from .env and makes one paid API call
+    using the sample email at the bottom of this file.
+"""
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -39,6 +64,14 @@ Example reply:
 
 
 def extract_claim(email_text: str) -> str:
+    """Send one claim email to the model and return its reply.
+
+    Args:
+        email_text: the email, including its subject and date.
+
+    Returns:
+        The reply text. It is expected to be JSON but is not checked yet.
+    """
     load_dotenv()
     client = OpenAI()
     response = client.chat.completions.create(
