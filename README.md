@@ -16,12 +16,13 @@ Each user story is a GitHub issue with acceptance criteria, a main flow, alterna
 | Story | What it adds |
 | --- | --- |
 | #1 | Claim email to checked JSON |
+| #8 | MVP: POST /extract live on Vercel |
 | #2 | Few-shot examples and the late-report rule |
 | #3 | 20-email score and cost per call |
 | #4 | Block prompt injection |
 | #5 | Hide personal details |
-| #6 | FastAPI endpoint and 10 tests |
-| #7 | Live on Vercel with README and SECURITY.md |
+| #6 | 10 tests |
+| #7 | README, SECURITY.md and CV line |
 
 ## Planning documents
 

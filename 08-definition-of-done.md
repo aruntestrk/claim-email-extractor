@@ -7,18 +7,24 @@ Checked on Sunday 3 January at 7 PM, against your GitHub repo. Partly done count
 - [ ] uv, VS Code and your API key are set up, with the key only in .env
 - [ ] A Python script calls the model and prints the reply and the tokens used
 - [ ] The claim-email-extractor repo is on GitHub with one passing test and a green GitHub Actions check
-- [ ] 20 made-up claim emails and their expected records are in samples/
 
 ## Project 1
 
+Production first:
+
 - [ ] Every reply is checked by a Pydantic ClaimRecord model, with a retry when it fails
+- [ ] POST /extract is live on Vercel, with the key only in Vercel's environment variables
+
+Then added to the live version, one story at a time:
+
 - [ ] Few-shot examples and a chain-of-thought step for the late-report rule are in the prompt
+- [ ] 20 made-up claim emails and their expected records are in samples/
 - [ ] At least 18 of the 20 sample emails come out fully right, and the score is in the README
+- [ ] Each call's tokens and cost are logged
 - [ ] 5 prompt-injection emails are blocked, each with a test
 - [ ] Names, emails and phone numbers are masked before the model and the logs see them
 - [ ] At least 10 tests pass in GitHub Actions, with the AI faked
-- [ ] Each call's tokens and cost are logged
-- [ ] Live on Vercel, with a README, a diagram, a demo GIF, SECURITY.md and a CV line
+- [ ] README with a diagram, a demo GIF and the live link, plus SECURITY.md and a CV line
 
 ## Every week
 
