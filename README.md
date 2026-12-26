@@ -4,6 +4,11 @@ Turns a messy insurance claim email into a clean, checked JSON record: claim typ
 
 Project 1 of my move back into development with agentic AI. I'm building it step by step in Python, with the OpenAI API, Pydantic, pytest, GitHub Actions and FastAPI. All data in this repo is made up.
 
+## What goes in and what comes out
+
+- **In:** a claim email as plain text, sent to POST /extract.
+- **Out:** a ClaimRecord as JSON: claim type, policy number, incident date, report date, description, amount and late_report, with names, emails and phone numbers masked.
+
 ## Where the work is tracked
 
 Each user story is a GitHub issue with acceptance criteria, a main flow, alternative flows and a step checklist. Start with issue #1.
@@ -17,5 +22,22 @@ Each user story is a GitHub issue with acceptance criteria, a main flow, alterna
 | #5 | Hide personal details |
 | #6 | FastAPI endpoint and 10 tests |
 | #7 | Live on Vercel with README and SECURITY.md |
+
+## Planning documents
+
+| File | What it holds |
+| --- | --- |
+| 01-build-guide.md | Every day from 27 Dec to 3 Jan: tasks, hours, what is done by tonight, and the build steps |
+| 02-topics-to-refresh.md | The course sections and free videos to watch, with links and when |
+| 03-file-layout.md | The repo's folders and files, and what each one does |
+| 04-test-set.md | How to write the 20 sample emails and their expected records, with 3 examples |
+| 05-security-notes.md | The risks you handle and a SECURITY.md to fill in |
+| 06-readme-outline.md | The sections your repo's README needs |
+| 08-definition-of-done.md | The checklist for the Sunday 3 January check, plus both quizzes |
+| 09-user-story-1.md | The first user story: acceptance criteria, flows and steps |
+
+## Plan and repo rules
+
+Planned from Sunday 27 December 2026 to Sunday 3 January 2027 (about 44 hours). Commits on at least 4 different days, tests green in GitHub Actions, and no keys in the repo (only .env.example).
 
 Code is coming, one story at a time.
