@@ -102,6 +102,8 @@ def extract_claim(email_text: str) -> ClaimRecord:
             model="gpt-6-luna",
             messages=messages,
         )
+        # stderr keeps normal output to the record alone.
+        print(f"Attempt {attempt + 1}: {response.usage.total_tokens} tokens", file=sys.stderr)
         # content can be None (a refusal, for example); "" fails the check.
         raw_json = response.choices[0].message.content or ""
 
