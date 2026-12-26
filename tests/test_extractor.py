@@ -18,8 +18,6 @@ def test_empty_email_is_rejected(monkeypatch):
 
 
 
-
-
 def test_good_reply_returns_record(monkeypatch):
     reply = """
     {

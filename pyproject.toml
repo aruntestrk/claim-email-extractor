@@ -3,6 +3,7 @@ name = "claim-email-extractor"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
+    "fastapi[standard]>=0.168.5",
     "openai>=3.76.1",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.5",
@@ -15,3 +16,6 @@ dev = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[tool.vercel]
+entrypoint = "api.claim_api:app"
