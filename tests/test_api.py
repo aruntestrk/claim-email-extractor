@@ -22,6 +22,7 @@ def test_good_email_returns_200(monkeypatch):
         report_date="2026-06-02",
         description="Rear-ended at a red light.",
         amount=1450,
+        late_report=False,
     )
     # Patch the name claim_api looks up, so no paid call is made.
     monkeypatch.setattr("api.claim_api.extract_claim", lambda email_text: record)

@@ -1,6 +1,6 @@
 # Claim email extractor
 
-Turns a messy insurance claim email into a clean, checked JSON record: claim type, policy number, incident date, report date, description and amount.
+Turns a messy insurance claim email into a clean, checked JSON record: claim type, policy number, incident date, report date, description, amount and whether it was reported late (more than 30 days after the incident).
 
 Project 1 of my move back into development with agentic AI. I'm building it step by step in Python, with the OpenAI API, Pydantic, pytest, GitHub Actions and FastAPI. All data in this repo is made up.
 
@@ -9,7 +9,7 @@ New here? Start with the [knowledge transfer document](docs/KNOWLEDGE_TRANSFER.m
 ## What goes in and what comes out
 
 - **In:** a claim email as plain text, up to 10,000 characters, sent to `POST /extract`.
-- **Out:** a ClaimRecord as JSON: claim type, policy number, incident date, report date, description and amount.
+- **Out:** a ClaimRecord as JSON: claim type, policy number, incident date, report date, description, amount and whether it was reported late (more than 30 days after the incident).
 
 Example, from [samples/email_01.txt](samples/email_01.txt) (the description wording varies):
 
@@ -20,7 +20,8 @@ Example, from [samples/email_01.txt](samples/email_01.txt) (the description word
   "incident_date": "2026-06-01",
   "report_date": "2026-06-02",
   "description": "The car was rear-ended at a red light.",
-  "amount": 1450.0
+  "amount": 1450.0,
+  "late_report": false
 }
 ```
 

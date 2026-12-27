@@ -26,7 +26,8 @@ def test_good_reply_returns_record(monkeypatch):
       "incident_date": "2026-05-13",
       "report_date": "2026-05-14",
       "description": "A pipe burst under the kitchen sink.",
-      "amount": null
+      "amount": null,
+      "late_report": false
     }
     """
 
@@ -46,6 +47,7 @@ def test_good_reply_returns_record(monkeypatch):
     assert record.policy_number == "POL-88412"
     assert record.incident_date == date(2026, 5, 13)
     assert record.amount is None
+    assert record.late_report is False
 
 
 def test_null_required_field_is_not_retried(monkeypatch):
@@ -76,3 +78,61 @@ def test_null_required_field_is_not_retried(monkeypatch):
         extract_claim("A pipe burst in my kitchen.")
 
     assert len(calls) == 1
+
+
+def fake_model(monkeypatch, report_date, late_report):
+    """Make the model always send this reply. Returns the list of calls made."""
+    reply = f"""
+    {{
+      "claim_type": "home",
+      "policy_number": "POL-88412",
+      "incident_date": "2026-03-01",
+      "report_date": "{report_date}",
+      "description": "A pipe burst under the kitchen sink.",
+      "amount": null,
+      "late_report": {late_report}
+    }}
+    """
+    calls = []
+
+    def fake_create(**kwargs):
+        calls.append(kwargs)
+        message = SimpleNamespace(content=reply)
+        usage = SimpleNamespace(total_tokens=15)
+        return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
+
+    fake_client = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create))
+    )
+    monkeypatch.setattr("extractor.OpenAI", lambda: fake_client)
+    return calls
+
+
+def test_claim_reported_after_31_days_is_late(monkeypatch):
+    fake_model(monkeypatch, report_date="2026-04-01", late_report="true")
+
+    assert extract_claim("A pipe burst in my kitchen.").late_report is True
+
+
+def test_claim_reported_after_30_days_is_on_time(monkeypatch):
+    fake_model(monkeypatch, report_date="2026-03-31", late_report="false")
+
+    assert extract_claim("A pipe burst in my kitchen.").late_report is False
+
+
+def test_wrong_late_report_is_rejected_after_one_retry(monkeypatch):
+    # 31 days is late, but the model says it is not, both times.
+    calls = fake_model(monkeypatch, report_date="2026-04-01", late_report="false")
+
+    with pytest.raises(ValueError, match="Could not extract"):
+        extract_claim("A pipe burst in my kitchen.")
+
+    assert len(calls) == 2
+
+
+def test_null_late_report_is_rejected(monkeypatch):
+    # Both dates are required, so the answer is always known: null is wrong.
+    fake_model(monkeypatch, report_date="2026-04-01", late_report="null")
+
+    with pytest.raises(ValueError, match="Could not extract"):
+        extract_claim("A pipe burst in my kitchen.")

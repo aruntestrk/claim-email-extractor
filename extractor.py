@@ -6,15 +6,16 @@ What it does
     2. Sends it to an OpenAI model together with SYSTEM_PROMPT.
     3. Checks the reply against the ClaimRecord model, which has these
        fields: claim_type, policy_number, incident_date, report_date,
-       description and amount.
+       description, amount and late_report.
     4. If the check fails, sends the error back and asks once more.
     5. Returns a ClaimRecord, or raises a clear error after two failures.
 
 The prompt
     - Names each field and its format, and asks for JSON only.
     - Asks for null when something is not in the email.
-    - Shows one example email and reply (one-shot prompting). The model
-      copies the example, so it must look exactly like a real reply.
+    - Gives the rule for late_report (more than 30 days) as steps.
+    - Shows three example emails and replies (few-shot prompting). The model
+      copies the examples, so they must look exactly like real replies.
 
 Errors
     An empty email, a reply that fails twice, a missing or wrong API key and
@@ -36,7 +37,7 @@ from models.claimrecord import ClaimRecord
 
 
 SYSTEM_PROMPT = """
-You extract data from insurance claim emails.
+You are a careful insurance claims officer. You extract data from claim emails and never guess.
 Reply with valid JSON only. Do not include any extra text, explanations, or markdown code fences.
 
 Fields:
@@ -46,8 +47,17 @@ Fields:
 - report_date: the date of the email, in YYYY-MM-DD format.
 - description: brief string summarizing the incident
 - amount: number (float or integer, without currency symbols)
+- late_report: true, false or null (see the steps below)
+
 
 If a field is missing or not mentioned in the email, set its value to null.
+
+Work out late_report step by step, but do not show the steps:
+1. Find incident_date and report_date.
+2. If either date is missing, late_report is null.
+3. Count the days from incident_date to report_date.
+4. If there are more than 30 days, late_report is true. Otherwise it is false.
+
 
 Example email:
 Subject: Kitchen pipe burst - Policy POL-88412
@@ -62,7 +72,42 @@ Example reply:
   "incident_date": "2026-05-13",
   "report_date": "2026-05-14",
   "description": "A pipe burst under the kitchen sink and flooded the floor.",
-  "amount": null
+  "amount": null,
+  "late_report": false
+}
+
+Example email:
+Subject: Car damaged in car park - Policy POL-30275
+Date: 2026-04-20
+
+Hello, on 2 March 2026 another driver scraped the side of my car in a supermarket car park. I was overseas, so I am only reporting it now. The repair quote is $2,300.
+
+Example reply:
+{
+  "claim_type": "motor",
+  "policy_number": "POL-30275",
+  "incident_date": "2026-03-02",
+  "report_date": "2026-04-20",
+  "description": "Another driver scraped the side of the car in a supermarket car park.",
+  "amount": 2300,
+  "late_report": true
+}
+
+Example email:
+Subject: Cancelled flight
+Date: 2026-09-05
+
+Hi, my flight to Fiji on 3 September 2026 was cancelled and I paid $410 for a hotel. I don't have my policy number with me.
+
+Example reply:
+{
+  "claim_type": "travel",
+  "policy_number": null,
+  "incident_date": "2026-09-03",
+  "report_date": "2026-09-05",
+  "description": "A flight to Fiji was cancelled and the customer paid for a hotel.",
+  "amount": 410,
+  "late_report": false
 }
 """
 
