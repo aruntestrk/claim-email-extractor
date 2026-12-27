@@ -21,6 +21,8 @@ To run it locally, put `OPENAI_API_KEY` and `APP_API_KEY` in `.env` (see `.env.e
 uv run fastapi dev api/claim_api.py
 ```
 
+To deploy, or to renew the Vercel token, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Where the work is tracked
 
 Each user story is a GitHub issue with acceptance criteria, a main flow, alternative flows and a step checklist. Start with issue #1.

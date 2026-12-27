@@ -21,3 +21,28 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+  smoke-test: # checks the live API after the deploy
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      URL: https://claim-email-extractor.vercel.app
+    steps:
+      - uses: actions/checkout@v7
+      - name: A request without a key is rejected
+        run: |
+          code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST "$URL/extract" \
+            -H 'Content-Type: application/json' -d '{"email_text":"test"}')
+          echo "status $code"
+          test "$code" = 401
+      - name: A sample email is extracted (paid model call)
+        env:
+          APP_API_KEY: ${{ secrets.APP_API_KEY }}
+        run: |
+          jq -n --rawfile email samples/email_01.txt '{email_text: $email}' > body.json
+          code=$(curl -s -m 90 -o reply.json -w '%{http_code}' -X POST "$URL/extract" \
+            -H 'Content-Type: application/json' -H "X-API-Key: $APP_API_KEY" -d @body.json)
+          echo "status $code"
+          cat reply.json
+          test "$code" = 200
+          jq -e '.claim_type == "motor" and .policy_number == "POL-99104"' reply.json
