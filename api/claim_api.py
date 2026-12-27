@@ -28,12 +28,16 @@ def require_api_key(key: str | None = Depends(api_key_header)) -> None:
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
+MAX_EMAIL_CHARS = 10_000
+EXTRACTION_FAILED = "Could not extract a valid claim record from this email"
+
+
 class EmailIn(BaseModel):
     # Automatically strips leading/trailing spaces & newlines; rejects null (None)
     model_config = ConfigDict(str_strip_whitespace=True)
-
+    
     # Rejects empty or whitespace-only strings ("", "   ", "\n\n") with 422
-    email_text: str = Field(min_length=1)
+    email_text: str = Field(min_length=1, max_length=MAX_EMAIL_CHARS)
 
     @field_validator("email_text")
     @classmethod
@@ -50,8 +54,9 @@ def extract(body: EmailIn) -> ClaimRecord:
     try:
        
         return extract_claim(body.email_text)
-    except ValueError as error:
-          raise HTTPException(status_code=422, detail=str(error))
+    except ValueError:
+        # Fixed text: the error can contain the model's reply, with claim details.
+        raise HTTPException(status_code=422, detail=EXTRACTION_FAILED)
     except OpenAIError:
                raise HTTPException(status_code=502, detail="Failed to extract claim from AI service")
 

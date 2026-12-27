@@ -61,3 +61,26 @@ def test_architecture_page_is_public():
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
+
+
+def test_oversized_email_returns_422(monkeypatch):
+    def fail_if_called(email_text):
+        pytest.fail("extract_claim was called for an oversized email")
+
+    monkeypatch.setattr("api.claim_api.extract_claim", fail_if_called)
+
+    response = client.post("/extract", json={"email_text": "x" * 10_001}, headers=HEADERS)
+
+    assert response.status_code == 422
+
+
+def test_extraction_error_returns_fixed_message(monkeypatch):
+    def raise_value_error(email_text):
+        raise ValueError("Raw reply: POL-SECRET")
+
+    monkeypatch.setattr("api.claim_api.extract_claim", raise_value_error)
+
+    response = client.post("/extract", json={"email_text": "My pipe burst."}, headers=HEADERS)
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Could not extract a valid claim record from this email"

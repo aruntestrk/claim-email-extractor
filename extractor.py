@@ -113,6 +113,12 @@ def extract_claim(email_text: str) -> ClaimRecord:
             # Returning here ends the loop, so a good reply costs one call.
             return ClaimRecord.model_validate_json(raw_json)
         except ValidationError as error:
+            # A null required field means the email does not have it. Asking again
+            # would cost a second call and invite the model to invent a value.
+            missing = [str(e["loc"][0]) for e in error.errors() if e["loc"] and e["input"] is None]
+            if missing:
+                raise ValueError(f"The email is missing: {', '.join(missing)}")
+
             # Show the model its own reply and what was wrong with it.
             messages.append({"role": "assistant", "content": raw_json})
             messages.append(
