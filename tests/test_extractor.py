@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from types import SimpleNamespace
 
@@ -136,3 +137,37 @@ def test_null_late_report_is_rejected(monkeypatch):
 
     with pytest.raises(ValueError, match="Could not extract"):
         extract_claim("A pipe burst in my kitchen.")
+
+
+def test_bad_reply_then_good_reply_returns_record(monkeypatch):
+    # 31 days is late. The model gets it wrong first, then corrects itself.
+    good = {
+        "claim_type": "home",
+        "policy_number": "POL-88412",
+        "incident_date": "2026-03-01",
+        "report_date": "2026-04-01",
+        "description": "A pipe burst under the kitchen sink.",
+        "amount": None,
+        "late_report": True,
+    }
+    bad = good | {"late_report": False}
+    replies = [json.dumps(bad), json.dumps(good)]
+    calls = []
+
+    def fake_create(**kwargs):
+        message = SimpleNamespace(content=replies[len(calls)])
+        calls.append(kwargs)
+        usage = SimpleNamespace(total_tokens=15)
+        return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
+
+    fake_client = SimpleNamespace(
+        chat=SimpleNamespace(completions=SimpleNamespace(create=fake_create))
+    )
+    monkeypatch.setattr("extractor.OpenAI", lambda: fake_client)
+
+    record = extract_claim("A pipe burst in my kitchen.")
+
+    assert record.late_report is True
+    assert len(calls) == 2
+    # The second call must tell the model what was wrong.
+    assert "late_report must be true" in calls[1]["messages"][-1]["content"]
