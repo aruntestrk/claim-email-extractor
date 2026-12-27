@@ -42,7 +42,8 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | File | What it does |
 | --- | --- |
 | [api/claim_api.py](../api/claim_api.py) | The endpoint, key check, input limits and error codes |
-| [extractor.py](../extractor.py) | The prompt, model call, validation and retry |
+| [extractor.py](../extractor.py) | The model call, validation and retry |
+| [prompts/](../prompts/) | The prompt: `few_shot.py` is used by the app, `one_shot.py` is for comparison |
 | [models/claimrecord.py](../models/claimrecord.py) | The record every reply must match |
 | [tests/](../tests/) | Tests with the model faked, plus one opt-in live test |
 | [samples/](../samples/) | Made-up claim emails |

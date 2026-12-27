@@ -33,7 +33,7 @@ from openai import OpenAI, OpenAIError
 from pydantic import ValidationError
 
 from models.claimrecord import ClaimRecord
-# If you need to one shot prompt then use rompts.one_shot
+# If you need the one-shot prompt, use prompts.one_shot
 from prompts.few_shot import SYSTEM_PROMPT
 
 
