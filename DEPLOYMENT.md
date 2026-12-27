@@ -2,6 +2,61 @@
 
 Live API docs: https://claim-email-extractor.vercel.app/docs
 
+## First-time server setup
+
+Do this once. You need a [Vercel](https://vercel.com) account, a GitHub copy (fork) of this repo, the [GitHub CLI](https://cli.github.com/) signed in with `gh auth login`, Node.js for `npx`, and the two keys from the [README](README.md#run-it-locally).
+
+### 1. OpenAI
+
+1. Create a project and an API key for the server, separate from your local one.
+2. Set a monthly budget for the project, and check whether it blocks calls or only sends an alert.
+
+### 2. Vercel project
+
+1. From the repo folder, sign in and create the project:
+
+   ```bash
+   npx vercel@latest login
+   npx vercel@latest link
+   ```
+
+2. In the Vercel dashboard, open the project, then **Settings** → **Environment Variables**. Add these for **Production**, with no spaces or line breaks around the values:
+
+   | Name | Value |
+   | --- | --- |
+   | `OPENAI_API_KEY` | The server's OpenAI key |
+   | `APP_API_KEY` | A new long random string for the server |
+
+No build settings are needed. The entry point is set in [pyproject.toml](pyproject.toml).
+
+### 3. GitHub secrets
+
+1. Create a token at https://vercel.com/account/settings/tokens, scoped to your team, with an expiry date.
+2. Read the two IDs that `vercel link` saved:
+
+   ```bash
+   cat .vercel/project.json
+   ```
+
+3. Add the four secrets. Each command asks you to paste the value, so it stays out of your shell history:
+
+   ```bash
+   gh secret set VERCEL_TOKEN
+   gh secret set VERCEL_ORG_ID        # "orgId" from project.json
+   gh secret set VERCEL_PROJECT_ID    # "projectId" from project.json
+   gh secret set APP_API_KEY          # same value as in Vercel
+   ```
+
+Do not commit the `.vercel` folder.
+
+### 4. Your own address
+
+If your project is not `claim-email-extractor.vercel.app`, change the address in [deploy.yml](.github/workflows/deploy.yml), [test_rate_limit_live.py](tests/test_rate_limit_live.py) and the command under [Test the rate limit](#test-the-rate-limit).
+
+### 5. First deploy and rate limit
+
+Deploy as described below, then create the [firewall rule](#rate-limit).
+
 ## How to deploy
 
 1. Commit and push to `main`. A push runs the tests but does not deploy.
@@ -80,7 +135,7 @@ The rule lives in the Vercel dashboard, not in this repo, so record any change h
 3. Leave **Log all headers** off, because it would record the `X-API-Key` header.
 4. **Save Rule** → **Review Changes** → **Publish**. No redeploy is needed.
 
-### How to test it
+### Test the rate limit
 
 This sends no API key, so it makes no model call.
 

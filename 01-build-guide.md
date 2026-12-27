@@ -42,7 +42,7 @@ Each day shows its tasks with hours, what is done by tonight, and then the build
 
 **How to build it:**
 
-1. Write ClaimRecord in models.py with types and limits (amount 0 or more, dates as dates). Add 2 example emails with their records to the prompt. Parse every reply with ClaimRecord.model_validate_json. (3 h)
+1. Write ClaimRecord in models/claimrecord.py with types and limits (amount 0 or more, dates as dates). Add 2 example emails with their records to the prompt. Parse every reply with ClaimRecord.model_validate_json. (3 h)
 2. If parsing fails, send the error back once and ask for a fixed reply. After 2 failures, return a clear error instead of a crash. (1 h)
 
 ## Wed 30 Dec (5 hours)
@@ -80,7 +80,7 @@ Each day shows its tasks with hours, what is done by tonight, and then the build
 
 **How to build it:**
 
-1. In api.py, add POST /extract that takes the email text and returns a ClaimRecord. Try it in the /docs page. (2 h)
+1. In api/claim_api.py, add POST /extract that takes the email text and returns a ClaimRecord. Try it in the /docs page. (2 h)
 
 ## Sat 2 Jan (5.5 hours)
 

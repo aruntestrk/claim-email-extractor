@@ -6,15 +6,15 @@ claim-email-extractor/
   .env.example            OPENAI_API_KEY= (the real .env stays out of git)
   .gitignore              includes .env
   hello_ai.py             your first API call (27 Dec)
-  models.py               ClaimRecord, the Pydantic model
+  models/claimrecord.py   ClaimRecord, the Pydantic model
   extractor.py            the prompt, few-shot examples, retries, chain-of-thought step
   pii.py                  mask_pii(): names, emails and phone numbers to placeholders
-  api.py                  FastAPI app with POST /extract
+  api/claim_api.py        FastAPI app with POST /extract
   run_eval.py             runs the 20 sample emails and prints the score
   samples/                20 emails (email_01.txt ...) and their expected records (email_01.json ...)
   tests/                  test_smoke.py, test_extractor.py, test_pii.py, test_injection.py, test_api.py
   .github/workflows/test.yml   runs pytest on every push
-  vercel.json             deploys api.py to Vercel
+  vercel.json             Vercel settings (deploy-on-push off)
   SECURITY.md             the risks you handled and how
   README.md               what it does, how to run it, score, cost, diagram, GIF
 ```
