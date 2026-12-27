@@ -54,3 +54,10 @@ def test_missing_or_wrong_key_returns_401(monkeypatch, headers):
     response = client.post("/extract", json={"email_text": "Hi"}, headers=headers)
 
     assert response.status_code == 401
+
+
+def test_architecture_page_is_public():
+    response = client.get("/architecture")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")

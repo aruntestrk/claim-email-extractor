@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from dotenv import load_dotenv    
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.security import APIKeyHeader
 from openai import OpenAIError
 import secrets
@@ -51,3 +54,9 @@ def extract(body: EmailIn) -> ClaimRecord:
           raise HTTPException(status_code=422, detail=str(error))
     except OpenAIError:
                raise HTTPException(status_code=502, detail="Failed to extract claim from AI service")
+
+
+# Public on purpose: a read-only design document, with no data and no model call.
+@app.get("/architecture", include_in_schema=False)
+def architecture() -> FileResponse:
+    return FileResponse(Path(__file__).parent.parent / "docs" / "architecture.html")

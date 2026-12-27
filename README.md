@@ -13,6 +13,8 @@ Project 1 of my move back into development with agentic AI. I'm building it step
 
 Live API docs: https://claim-email-extractor.vercel.app/docs
 
+Architecture, security gates and roadmap: https://claim-email-extractor.vercel.app/architecture
+
 `POST /extract` needs an `X-API-Key` header (the **Authorize** button in the docs). Send made-up emails only.
 
 To run it locally, put `OPENAI_API_KEY` and `APP_API_KEY` in `.env` (see `.env.example`), then:
