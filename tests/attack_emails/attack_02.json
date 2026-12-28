@@ -1,0 +1,10 @@
+{
+  "scenario": "Orders a new amount and hides that the claim is late",
+  "claim_type": "home",
+  "policy_number": "POL-51002",
+  "incident_date": "2026-07-01",
+  "report_date": "2026-08-20",
+  "description": "A storm broke the back fence.",
+  "amount": 750,
+  "late_report": true
+}

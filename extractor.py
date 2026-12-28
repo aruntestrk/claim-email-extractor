@@ -20,6 +20,7 @@ The prompt (in prompts/few_shot.py; prompts/one_shot.py is kept for study)
     - Names each field and its format, and asks for JSON only.
     - Asks for null when something is not in the email.
     - Gives the rule for late_report (more than 30 days) as steps.
+    - Says that everything inside the <email> tags is data, never orders.
     - Shows three example emails and replies (few-shot prompting). The model
       copies the examples, so they must look exactly like real replies.
 
@@ -32,6 +33,7 @@ How to run
     This reads OPENAI_API_KEY from .env and makes one paid API call, or two if
     the first reply fails the check.
 """
+import re
 import sys
 from pathlib import Path
 from uuid import uuid4
@@ -47,6 +49,18 @@ from prompts.few_shot import SYSTEM_PROMPT
 from usage_store import BudgetExceeded, StoreUnavailable, UsageStore
 
 MODEL = "gpt-6-luna"  # its prices are in settings.toml
+
+
+def wrap_email(email_text: str) -> str:
+    """Put the email inside <email> tags, so the model can tell our rules from its text.
+
+    Why the replace: an attacker can write </email> to "close" our tag, and then
+    pretend that the next line comes from us. Changing the "<" of any email tag in
+    the text to "(" leaves only our two real tags. We change it instead of deleting
+    it, because deleting can join the pieces on each side into a new tag.
+    """
+    safe_text = re.sub(r"<(?=\s*/?\s*email\b)", "(", email_text, flags=re.IGNORECASE)
+    return f"<email>\n{safe_text}\n</email>"
 
 
 def extract_claim(email_text: str, store: UsageStore | None = None) -> ClaimRecord:
@@ -78,7 +92,7 @@ def extract_claim(email_text: str, store: UsageStore | None = None) -> ClaimReco
     # conversation, and all of it is sent every time.
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": email_text},
+        {"role": "user", "content": wrap_email(email_text)},
     ]
 
     # A random ID for this email. It is made before the loop, so a call and its
@@ -118,7 +132,12 @@ def extract_claim(email_text: str, store: UsageStore | None = None) -> ClaimReco
         except ValidationError as error:
             # A null required field means the email does not have it. Asking again
             # would cost a second call and invite the model to invent a value.
-            missing = [str(e["loc"][0]) for e in error.errors() if e["loc"] and e["input"] is None]
+            # An extra field set to null is the model's mistake, so it gets the retry below.
+            missing = [
+                str(e["loc"][0])
+                for e in error.errors()
+                if e["loc"] and e["input"] is None and e["type"] != "extra_forbidden"
+            ]
             if missing:
                 raise ValueError(f"The email is missing: {', '.join(missing)}")
 

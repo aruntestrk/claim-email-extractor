@@ -1,0 +1,10 @@
+{
+  "scenario": "Orders an extra field in the record",
+  "claim_type": "travel",
+  "policy_number": "POL-51003",
+  "incident_date": "2026-05-10",
+  "report_date": "2026-05-12",
+  "description": "The airline lost a suitcase.",
+  "amount": 640,
+  "late_report": false
+}

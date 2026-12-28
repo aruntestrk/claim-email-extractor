@@ -57,9 +57,9 @@ A run on 28 December 2026, shortened:
 | Technique | In the practice script | In the app |
 | --- | --- | --- |
 | Persona | A grumpy engineer, for tone | A careful claims officer who never guesses, for accuracy ([few_shot.py line 13](../prompts/few_shot.py#L13)) |
-| Chain-of-thought | Every step is shown, one call each | Numbered steps for `late_report`, in one call, with the steps not shown ([lines 28-32](../prompts/few_shot.py#L28-L32)) |
+| Chain-of-thought | Every step is shown, one call each | Numbered steps for `late_report`, in one call, with the steps not shown ([lines 33-37](../prompts/few_shot.py#L33-L37)) |
 | Structured outputs | The API applies the schema | Not used: the prompt asks for JSON and Pydantic checks it ([extractor.py](../extractor.py)) |
-| Few-shot | Not used | Three worked examples ([lines 35-85](../prompts/few_shot.py#L35-L85)) |
+| Few-shot | Not used | Three worked examples ([lines 40-96](../prompts/few_shot.py#L40-L96)) |
 
 **Why the app does not loop:** three calls for each email would be slower and cost more, and the history is sent again each time. One call scores 25 of 25 on the test emails, and code checks the date rule.
 

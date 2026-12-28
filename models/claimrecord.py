@@ -1,10 +1,11 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ClaimRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     claim_type: Literal["motor", "home", "travel", "other"]
     policy_number: str = Field(min_length=1)
     incident_date: date
