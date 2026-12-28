@@ -34,8 +34,9 @@ Only `amount` can be empty. An email with no policy number or date, such as [eva
 | 422 | Blank or too long email, or no valid record could be extracted |
 | 429 | More than 5 requests in 60 seconds from one IP address (live site only) |
 | 502 | The call to OpenAI failed |
+| 503 | The monthly budget is used up, or cost tracking is not available |
 
-Not built yet: masking of personal details, prompt injection defence and cost logging. Send made-up emails only.
+Not built yet: masking of personal details and prompt injection defence. Send made-up emails only.
 
 ## Try it
 
@@ -78,12 +79,13 @@ You need [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-sta
    cp .env.example .env
    ```
 
-3. Fill in both keys in `.env`:
+3. Fill in the three values in `.env`:
 
    | Key | What it is | Where it comes from |
    | --- | --- | --- |
    | `OPENAI_API_KEY` | Pays for the model calls | OpenAI dashboard, **API keys** |
    | `APP_API_KEY` | The password callers send to your API | Make your own with the command below |
+   | `DATABASE_URL` | Where the cost of each call is saved. The API answers 503 without it | A free Neon database: see [DEPLOYMENT.md](DEPLOYMENT.md#2-neon-database) |
 
    ```bash
    uv run python -c "import secrets; print(secrets.token_urlsafe(32))"
@@ -130,9 +132,27 @@ uv run python run_eval.py
 
 This uses the real model and makes about 25 paid calls, so it is run by hand after a prompt or model change. The method, the prompt comparison and every test case, including the negative ones, are in the [evals section of the architecture page](https://claim-email-extractor.vercel.app/architecture#evals).
 
+## What it costs
+
+Each AI call is priced from its token counts and saved in a Postgres database on Neon. Before every call the app adds up the month (UTC), and at the limit it refuses with a 503. The limit ($5) and the prices are in [settings.toml](settings.toml).
+
+| Step | Code |
+| --- | --- |
+| Check the month's total | `check_budget()` in [usage_store.py](usage_store.py) |
+| Work out the cost of a call | `measure_call()` in [costs.py](costs.py) |
+| Save it | `save_call()` in [usage_store.py](usage_store.py) |
+
+See the spending, free of charge:
+
+```bash
+uv run python cost_report.py
+```
+
+One test email cost about $0.00013 on 28 December 2026. The [cost control section](https://claim-email-extractor.vercel.app/architecture#cost) has the diagram, the code with line numbers, the Neon setup, and questions and answers.
+
 ## Deploy it
 
-[DEPLOYMENT.md](DEPLOYMENT.md) covers the server setup (Vercel, GitHub secrets, firewall rate limit) and each deploy after that.
+[DEPLOYMENT.md](DEPLOYMENT.md) covers the server setup (Neon, Vercel, GitHub secrets, firewall rate limit) and each deploy after that.
 
 ## Where the work is tracked
 

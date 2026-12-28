@@ -18,9 +18,11 @@ Start here if you are new to the project. An insurance claim email goes in as te
 | Architecture page | https://claim-email-extractor.vercel.app/architecture |
 | Testing handbook | https://claim-email-extractor.vercel.app/architecture#testing |
 | Evals and test cases | https://claim-email-extractor.vercel.app/architecture#evals |
+| Cost control: diagram, setup, questions | https://claim-email-extractor.vercel.app/architecture#cost |
 | User stories | https://github.com/aruntestrk/claim-email-extractor/issues |
 | Test and deploy runs | https://github.com/aruntestrk/claim-email-extractor/actions |
 | Hosting, logs, firewall | https://vercel.com/dashboard (needs project access) |
+| Cost database | https://console.neon.tech (needs project access) |
 | Model keys and budget | https://platform.openai.com (needs project access) |
 
 ## Architecture
@@ -32,12 +34,14 @@ flowchart LR
     F --> A[FastAPI<br>key and input checks]
     A -->|401 or 422| C
     A --> E[extractor.py]
-    E <-->|prompt and reply| O[OpenAI]
+    E <-->|1. month's total<br>3. save the cost| N[(Neon Postgres)]
+    E <-->|2. prompt and reply| O[OpenAI]
     E --> V[ClaimRecord<br>schema check]
-    V -->|200, 422 or 502| C
+    V -->|200 or 422| C
+    E -->|502 or 503| C
 ```
 
-If the reply fails the schema check, it is sent back to the model once. There is no retry when a required value is null.
+If the reply fails the schema check, it is sent back to the model once. There is no retry when a required value is null. The budget is checked before each call, and the cost is saved after it, even for a bad reply.
 
 ## Code map
 
@@ -45,6 +49,11 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | --- | --- |
 | [api/claim_api.py](../api/claim_api.py) | The endpoint, key check, input limits and error codes |
 | [extractor.py](../extractor.py) | The model call, validation and retry |
+| [costs.py](../costs.py) | Turns token counts into a cost |
+| [usage_store.py](../usage_store.py) | The budget check and the saving; the only file that talks to the database |
+| [settings.toml](../settings.toml) | The monthly limit and the prices |
+| [schema.sql](../schema.sql) | The `ai_calls` table |
+| [cost_report.py](../cost_report.py) | Shows the spending |
 | [prompts/](../prompts/) | The prompt: `few_shot.py` is used by the app, `one_shot.py` is for comparison |
 | [models/claimrecord.py](../models/claimrecord.py) | The record every reply must match |
 | [tests/](../tests/) | Functional tests with the model faked |
@@ -62,6 +71,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | Run the API | `uv run fastapi dev api/claim_api.py` |
 | Run the tests | `uv run pytest` |
 | Score the AI (about 25 paid calls) | `uv run python run_eval.py` |
+| See the spending (free) | `uv run python cost_report.py` |
 | Test the live rate limit | `RUN_LIVE_TESTS=1 uv run pytest tests/non_functional/test_rate_limit_live.py` |
 | Deploy | `gh workflow run deploy.yml` |
 
@@ -69,7 +79,8 @@ If the reply fails the schema check, it is sent back to the model once. There is
 
 - Personal details are not masked before the model call.
 - No prompt injection defence yet.
-- No cost logging. The accuracy score covers only 25 short, made-up emails.
+- The monthly limit can be passed by a few calls made at the same moment, and prices are updated by hand.
+- The accuracy score covers only 25 short, made-up emails.
 - No timeout set on the model call.
 - A failed smoke test does not roll back the deploy.
 
