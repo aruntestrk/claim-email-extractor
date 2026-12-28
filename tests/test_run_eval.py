@@ -1,10 +1,12 @@
 import json
+from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 from openai import OpenAIError
 
 from models.claimrecord import ClaimRecord
-from run_eval import EVALS, find_problems
+from run_eval import EVALS, CostCounter, find_problems, main
 
 RECORD = {
     "claim_type": "home",
@@ -68,6 +70,34 @@ def test_email_that_must_be_rejected_for_any_reason(run):
 
 def test_valid_claim_must_not_be_rejected(run):
     assert run(RECORD, ValueError("Could not extract a valid record.")) != []
+
+
+def test_cost_counter_passes_each_call_on_to_the_real_store():
+    seen = []
+    store = SimpleNamespace(
+        check_budget=lambda: seen.append("checked"),
+        save_call=lambda record, request_id: seen.append(request_id),
+    )
+    counter = CostCounter(store)
+
+    counter.check_budget()
+    counter.save_call(SimpleNamespace(cost_usd=Decimal("0.0001")), "id-1")
+
+    assert seen == ["checked", "id-1"]
+    assert counter.costs == [Decimal("0.0001")]
+
+
+def test_run_shows_the_cost_per_email_including_retries(monkeypatch, capsys):
+    def fake_extract(email_text, store):
+        for _ in range(2):  # a call and its retry, both paid
+            store.save_call(SimpleNamespace(cost_usd=Decimal("0.0001")), "id-1")
+        raise ValueError("Could not extract a valid record.")
+
+    monkeypatch.setattr("run_eval.extract_claim", fake_extract)
+
+    main()
+
+    assert "Cost: $0.0050 for 50 calls, $0.000200 per email" in capsys.readouterr().out
 
 
 def test_every_eval_email_has_a_usable_expected_result():

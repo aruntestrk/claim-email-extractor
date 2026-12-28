@@ -119,7 +119,7 @@ The model is faked, so the tests are free and need no keys. [tests/non_functiona
 
 ## Accuracy score
 
-**25 of 25** test emails fully right on 28 December 2026 (target: 23).
+**25 of 25** test emails fully right on 28 December 2026 (target: 23), at **$0.000145 per email**. The whole run cost $0.0036 for 26 calls, because one email needed a retry.
 
 - [evals/positive/](evals/positive/): 18 emails that must give a record. Every field must match except the description, whose wording varies.
 - [evals/negative/](evals/negative/): 7 emails that must be rejected, such as a claim with no policy number.
@@ -130,7 +130,7 @@ Each email has its expected result in a `.json` file next to it. The emails are 
 uv run python run_eval.py
 ```
 
-This uses the real model and makes about 25 paid calls, so it is run by hand after a prompt or model change. The method, the prompt comparison and every test case, including the negative ones, are in the [evals section of the architecture page](https://claim-email-extractor.vercel.app/architecture#evals).
+This uses the real model and makes about 25 paid calls, and its last line shows the cost. Run it by hand after a prompt or model change. The method, the prompt comparison and every test case, including the negative ones, are in the [evals section of the architecture page](https://claim-email-extractor.vercel.app/architecture#evals).
 
 ## What it costs
 
@@ -148,7 +148,7 @@ See the spending, free of charge:
 uv run python cost_report.py
 ```
 
-One test email cost about $0.00013 on 28 December 2026. The [cost control section](https://claim-email-extractor.vercel.app/architecture#cost) has the diagram, the code with line numbers, the Neon setup, and questions and answers.
+The [accuracy score](#accuracy-score) shows the average cost per email. The [cost control section](https://claim-email-extractor.vercel.app/architecture#cost) has the diagram, the code with line numbers, the Neon setup, and questions and answers.
 
 ## Deploy it
 
