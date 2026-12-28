@@ -6,6 +6,21 @@ Project 1 of my move back into development with agentic AI. I'm building it step
 
 New here? Start with the [knowledge transfer document](docs/KNOWLEDGE_TRANSFER.md).
 
+## How it works
+
+```mermaid
+flowchart LR
+    A[Claim email] --> B[Hide email<br>addresses]
+    B --> C[Wrap in<br>email tags]
+    C --> D[AI model<br>reads it]
+    D --> E{Record<br>valid?}
+    E -->|yes| F[JSON record]
+    E -->|"no, first time"| D
+    E -->|"no, second time"| G[422 error]
+```
+
+If the email itself has no policy number or date, the 422 comes at once, because asking again cannot find it. The risks handled are in [SECURITY.md](SECURITY.md).
+
 ## What goes in and what comes out
 
 - **In:** a claim email as plain text, up to 10,000 characters, sent to `POST /extract`.
