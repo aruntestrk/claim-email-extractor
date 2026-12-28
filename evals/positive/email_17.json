@@ -1,4 +1,5 @@
 {
+  "scenario": "Messy: Two quotes: only the one the customer chose is right",
   "claim_type": "motor",
   "policy_number": "POL-84420",
   "incident_date": "2026-08-19",

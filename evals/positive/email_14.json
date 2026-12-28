@@ -1,4 +1,5 @@
 {
+  "scenario": "Tidy: Straightforward home claim",
   "claim_type": "home",
   "policy_number": "POL-12960",
   "incident_date": "2026-11-02",

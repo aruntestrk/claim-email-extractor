@@ -1,4 +1,5 @@
 {
+  "scenario": "Tidy: Travel claim with a small medical cost",
   "claim_type": "travel",
   "policy_number": "POL-73390",
   "incident_date": "2026-10-09",

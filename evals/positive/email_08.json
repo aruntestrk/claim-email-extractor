@@ -1,4 +1,5 @@
 {
+  "scenario": "Tricky date: \"Tuesday night\" must be worked out from the email's date",
   "claim_type": "home",
   "policy_number": "POL-15583",
   "incident_date": "2026-11-24",

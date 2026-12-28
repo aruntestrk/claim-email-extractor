@@ -1,4 +1,5 @@
 {
+  "scenario": "Messy: 38 days, so late, with the date inside a long sentence",
   "claim_type": "home",
   "policy_number": "POL-90315",
   "incident_date": "2026-06-20",

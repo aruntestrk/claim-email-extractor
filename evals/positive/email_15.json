@@ -1,4 +1,5 @@
 {
+  "scenario": "Messy: \"yestarday\" must become the day before the email",
   "claim_type": "home",
   "policy_number": "POL-66178",
   "incident_date": "2026-09-08",

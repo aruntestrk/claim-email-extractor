@@ -1,4 +1,5 @@
 {
+  "scenario": "Tidy: Claim type \"other\" (phone cover)",
   "claim_type": "other",
   "policy_number": "POL-75512",
   "incident_date": "2026-06-10",

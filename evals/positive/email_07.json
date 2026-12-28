@@ -1,4 +1,5 @@
 {
+  "scenario": "Missing amount: Claim type \"other\", bill not received yet",
   "claim_type": "other",
   "policy_number": "POL-40962",
   "incident_date": "2026-11-16",

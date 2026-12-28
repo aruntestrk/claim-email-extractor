@@ -1,4 +1,5 @@
 {
+  "scenario": "Messy: Typos, slang (\"roo\"), no subject, details out of order",
   "claim_type": "motor",
   "policy_number": "POL-27716",
   "incident_date": "2026-10-03",

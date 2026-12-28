@@ -107,11 +107,13 @@ uv run python extractor.py evals/positive/email_01.txt
 
 ## Run the tests
 
+The [testing handbook](https://claim-email-extractor.vercel.app/architecture#testing) explains why we test and how to run every kind, step by step.
+
 ```bash
 uv run pytest
 ```
 
-The model is faked, so the tests are free and need no keys. One test calls the live site and is skipped unless you ask for it: see [DEPLOYMENT.md](DEPLOYMENT.md#test-the-rate-limit).
+The model is faked, so the tests are free and need no keys. [tests/non_functional/](tests/non_functional/) covers security, privacy, cost, limits and failures; the cases are on the [architecture page](https://claim-email-extractor.vercel.app/architecture#non-functional). One test calls the live site and is skipped unless you ask for it: see [DEPLOYMENT.md](DEPLOYMENT.md#test-the-rate-limit).
 
 ## Accuracy score
 

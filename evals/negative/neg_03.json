@@ -1,1 +1,4 @@
-{ "rejected": true }
+{
+  "scenario": "The incident is dated after the email, which is impossible",
+  "rejected": true
+}

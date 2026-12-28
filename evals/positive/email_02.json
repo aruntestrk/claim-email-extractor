@@ -1,4 +1,5 @@
 {
+  "scenario": "Missing amount: Cost not known yet: amount must be null, not a guess",
   "claim_type": "home",
   "policy_number": "POL-55231",
   "incident_date": "2026-07-07",

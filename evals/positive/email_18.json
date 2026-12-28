@@ -1,4 +1,5 @@
 {
+  "scenario": "Messy: Amount written in words",
   "claim_type": "other",
   "policy_number": "POL-59327",
   "incident_date": "2026-11-01",

@@ -16,6 +16,7 @@ Start here if you are new to the project. An insurance claim email goes in as te
 | Source code | https://github.com/aruntestrk/claim-email-extractor |
 | Live API docs | https://claim-email-extractor.vercel.app/docs |
 | Architecture page | https://claim-email-extractor.vercel.app/architecture |
+| Testing handbook | https://claim-email-extractor.vercel.app/architecture#testing |
 | Evals and test cases | https://claim-email-extractor.vercel.app/architecture#evals |
 | User stories | https://github.com/aruntestrk/claim-email-extractor/issues |
 | Test and deploy runs | https://github.com/aruntestrk/claim-email-extractor/actions |
@@ -46,7 +47,8 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | [extractor.py](../extractor.py) | The model call, validation and retry |
 | [prompts/](../prompts/) | The prompt: `few_shot.py` is used by the app, `one_shot.py` is for comparison |
 | [models/claimrecord.py](../models/claimrecord.py) | The record every reply must match |
-| [tests/](../tests/) | Tests with the model faked, plus one opt-in live test |
+| [tests/](../tests/) | Functional tests with the model faked |
+| [tests/non_functional/](../tests/non_functional/) | Security, privacy, cost, size limit, resilience and the opt-in live rate limit test |
 | [evals/positive/](../evals/positive/) | 18 made-up emails that must give a record, each with its expected `.json` |
 | [evals/negative/](../evals/negative/) | 7 made-up emails that must be rejected, each with its expected `.json` |
 | [run_eval.py](../run_eval.py) | Scores the real model on the 25 emails |
@@ -60,7 +62,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | Run the API | `uv run fastapi dev api/claim_api.py` |
 | Run the tests | `uv run pytest` |
 | Score the AI (about 25 paid calls) | `uv run python run_eval.py` |
-| Test the live rate limit | `RUN_LIVE_TESTS=1 uv run pytest tests/test_rate_limit_live.py` |
+| Test the live rate limit | `RUN_LIVE_TESTS=1 uv run pytest tests/non_functional/test_rate_limit_live.py` |
 | Deploy | `gh workflow run deploy.yml` |
 
 ## Known gaps

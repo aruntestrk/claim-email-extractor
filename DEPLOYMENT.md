@@ -51,7 +51,7 @@ Do not commit the `.vercel` folder.
 
 ### 4. Your own address
 
-If your project is not `claim-email-extractor.vercel.app`, change the address in [deploy.yml](.github/workflows/deploy.yml), [test_rate_limit_live.py](tests/test_rate_limit_live.py) and the command under [Test the rate limit](#test-the-rate-limit).
+If your project is not `claim-email-extractor.vercel.app`, change the address in [deploy.yml](.github/workflows/deploy.yml), [test_rate_limit_live.py](tests/non_functional/test_rate_limit_live.py) and the command under [Test the rate limit](#test-the-rate-limit).
 
 ### 5. First deploy and rate limit
 
@@ -151,5 +151,5 @@ Expected: `401` five times, then `429`.
 The same check is a test that is skipped unless you ask for it:
 
 ```bash
-RUN_LIVE_TESTS=1 uv run pytest tests/test_rate_limit_live.py
+RUN_LIVE_TESTS=1 uv run pytest tests/non_functional/test_rate_limit_live.py
 ```

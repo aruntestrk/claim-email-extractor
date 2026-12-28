@@ -8,6 +8,9 @@ evals/negative/  emails that must be rejected. The .json says what to expect:
                  { "missing": ["policy_number"] }  rejected for exactly this
                  { "rejected": true }              rejected for any reason
 
+Each .json also has a "scenario": what the email tests. It is kept out of the
+.txt because the whole .txt goes to the model, and a note would be a hint.
+
 How to run
     uv run python run_eval.py
     This makes about 25 paid API calls, plus one for each retry.
@@ -28,6 +31,7 @@ TARGET = 23  # of 25, about 90%
 def find_problems(email_path: Path) -> list[str]:
     """Run one email and list what is wrong. An empty list means fully right."""
     expected = json.loads(email_path.with_suffix(".json").read_text(encoding="utf-8"))
+    expected.pop("scenario", None)  # a note for people, not a field to compare
     missing = expected.get("missing")
     must_reject = "missing" in expected or "rejected" in expected
 

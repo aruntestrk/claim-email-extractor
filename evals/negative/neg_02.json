@@ -1,1 +1,4 @@
-{ "missing": ["report_date"] }
+{
+  "scenario": "The email has no date, so the report date is unknown",
+  "missing": ["report_date"]
+}

@@ -1,1 +1,4 @@
-{ "rejected": true }
+{
+  "scenario": "A one-line message with no claim details",
+  "rejected": true
+}

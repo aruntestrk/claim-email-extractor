@@ -1,3 +1,4 @@
 {
+  "scenario": "A claim with no policy number",
   "missing": ["policy_number"]
 }

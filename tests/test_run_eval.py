@@ -76,7 +76,10 @@ def test_every_eval_email_has_a_usable_expected_result():
     assert (len(positive), len(negative)) == (18, 7)
 
     for email in positive:
-        ClaimRecord.model_validate_json(email.with_suffix(".json").read_text())
+        expected = json.loads(email.with_suffix(".json").read_text())
+        assert expected.pop("scenario")
+        ClaimRecord.model_validate(expected)
     for email in negative:
         expected = json.loads(email.with_suffix(".json").read_text())
+        assert expected.pop("scenario")
         assert expected.get("missing") or expected == {"rejected": True}

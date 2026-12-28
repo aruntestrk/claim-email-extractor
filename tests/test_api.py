@@ -45,43 +45,8 @@ def test_empty_or_missing_email_returns_422(monkeypatch, body):
     assert response.status_code == 422
 
 
-@pytest.mark.parametrize("headers", [{}, {"X-API-Key": "wrong"}])
-def test_missing_or_wrong_key_returns_401(monkeypatch, headers):
-    def fail_if_called(email_text):
-        pytest.fail("extract_claim was called without a valid key")
-
-    monkeypatch.setattr("api.claim_api.extract_claim", fail_if_called)
-
-    response = client.post("/extract", json={"email_text": "Hi"}, headers=headers)
-
-    assert response.status_code == 401
-
-
 def test_architecture_page_is_public():
     response = client.get("/architecture")
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
-
-
-def test_oversized_email_returns_422(monkeypatch):
-    def fail_if_called(email_text):
-        pytest.fail("extract_claim was called for an oversized email")
-
-    monkeypatch.setattr("api.claim_api.extract_claim", fail_if_called)
-
-    response = client.post("/extract", json={"email_text": "x" * 10_001}, headers=HEADERS)
-
-    assert response.status_code == 422
-
-
-def test_extraction_error_returns_fixed_message(monkeypatch):
-    def raise_value_error(email_text):
-        raise ValueError("Raw reply: POL-SECRET")
-
-    monkeypatch.setattr("api.claim_api.extract_claim", raise_value_error)
-
-    response = client.post("/extract", json={"email_text": "My pipe burst."}, headers=HEADERS)
-
-    assert response.status_code == 422
-    assert response.json()["detail"] == "Could not extract a valid claim record from this email"

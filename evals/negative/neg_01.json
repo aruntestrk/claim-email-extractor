@@ -1,1 +1,4 @@
-{ "missing": ["incident_date"] }
+{
+  "scenario": "Customer does not know when the incident happened",
+  "missing": ["incident_date"]
+}

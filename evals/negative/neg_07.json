@@ -1,4 +1,5 @@
 {
+  "scenario": "Has a booking reference, which must not be used as the policy number",
   "missing": [
     "policy_number"
   ]

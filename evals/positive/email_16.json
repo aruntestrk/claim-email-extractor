@@ -1,4 +1,5 @@
 {
+  "scenario": "Messy: Amount comes first, date and policy number last",
   "claim_type": "travel",
   "policy_number": "POL-31947",
   "incident_date": "2026-12-12",
