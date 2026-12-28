@@ -44,6 +44,7 @@ from pydantic import ValidationError
 
 from costs import get_prices, measure_call
 from models.claimrecord import ClaimRecord
+from pii import mask_pii
 # If you need the one-shot prompt, use prompts.one_shot
 from prompts.few_shot import SYSTEM_PROMPT
 from usage_store import BudgetExceeded, StoreUnavailable, UsageStore
@@ -92,7 +93,8 @@ def extract_claim(email_text: str, store: UsageStore | None = None) -> ClaimReco
     # conversation, and all of it is sent every time.
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": wrap_email(email_text)},
+        # Mask first, then wrap: the AI only ever gets the masked text.
+        {"role": "user", "content": wrap_email(mask_pii(email_text))},
     ]
 
     # A random ID for this email. It is made before the loop, so a call and its
