@@ -3,8 +3,8 @@
 PII means personally identifiable information: anything that points to a real person.
 The AI does not need it to find the claim details, so it never leaves our system.
 
-Done:     email addresses -> [EMAIL]
-Not yet:  phone numbers and names (issue #5)
+Masked:      email addresses -> [EMAIL]
+Not masked:  phone numbers and names, left out on purpose to keep this demo small
 """
 
 import re

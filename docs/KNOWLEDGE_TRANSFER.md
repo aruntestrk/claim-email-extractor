@@ -18,6 +18,7 @@ Start here if you are new to the project. An insurance claim email goes in as te
 | Architecture page | https://claim-email-extractor.vercel.app/architecture |
 | Testing handbook | https://claim-email-extractor.vercel.app/architecture#testing |
 | Evals and test cases | https://claim-email-extractor.vercel.app/architecture#evals |
+| Masking personal details | https://claim-email-extractor.vercel.app/architecture#masking |
 | Prompt injection defence | https://claim-email-extractor.vercel.app/architecture#injection |
 | Prompting techniques | https://claim-email-extractor.vercel.app/architecture#prompting |
 | Cost control: diagram, setup, questions | https://claim-email-extractor.vercel.app/architecture#cost |
@@ -51,6 +52,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | --- | --- |
 | [api/claim_api.py](../api/claim_api.py) | The endpoint, key check, input limits and error codes |
 | [extractor.py](../extractor.py) | Wraps the email in tags, calls the model, validates and retries |
+| [pii.py](../pii.py) | Replaces email addresses with `[EMAIL]` before the model call |
 | [costs.py](../costs.py) | Turns token counts into a cost |
 | [usage_store.py](../usage_store.py) | The budget check and the saving; the only file that talks to the database |
 | [settings.toml](../settings.toml) | The monthly limit and the prices |
@@ -83,7 +85,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 
 ## Known gaps
 
-- Personal details are not masked before the model call.
+- Only email addresses are masked before the model call. Names and phone numbers still reach the model.
 - The prompt injection defence lowers the risk but cannot remove it. A wrong amount is still a valid number, so a person must review each record.
 - The monthly limit can be passed by a few calls made at the same moment, and prices are updated by hand.
 - The accuracy score covers only 25 short, made-up emails.

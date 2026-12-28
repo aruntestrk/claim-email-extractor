@@ -36,7 +36,7 @@ Only `amount` can be empty. An email with no policy number or date, such as [eva
 | 502 | The call to OpenAI failed |
 | 503 | The monthly budget is used up, or cost tracking is not available |
 
-Not built yet: masking of personal details. Send made-up emails only.
+Email addresses are hidden from the AI ([pii.py](pii.py)). Names and phone numbers are not, so send made-up emails only.
 
 ## Try it
 
@@ -131,6 +131,10 @@ uv run python run_eval.py
 ```
 
 This uses the real model and makes about 25 paid calls, and its last line shows the cost. Run it by hand after a prompt or model change. The method, the prompt comparison and every test case, including the negative ones, are in the [evals section of the architecture page](https://claim-email-extractor.vercel.app/architecture#evals).
+
+## Masking personal details
+
+`mask_pii()` in [pii.py](pii.py) replaces every email address with `[EMAIL]` before the model call. Names and phone numbers are left out on purpose and still reach the model. The [masking section](https://claim-email-extractor.vercel.app/architecture#masking) explains why, and what real companies do.
 
 ## Prompt injection
 
