@@ -37,7 +37,7 @@ def test_oversized_email_returns_422(monkeypatch):
 def test_email_at_the_size_limit_is_accepted(monkeypatch):
     received = []
 
-    def record_call(email_text):
+    def record_call(email_text, store):
         received.append(email_text)
         raise ValueError("Stop here: only the call matters.")
 
@@ -50,7 +50,7 @@ def test_email_at_the_size_limit_is_accepted(monkeypatch):
 
 # NF-11: the caller gets a clear answer, with no internal details.
 def test_openai_down_returns_502_with_fixed_message(monkeypatch):
-    def fail(email_text):
+    def fail(email_text, store):
         raise OpenAIError("secret detail from OpenAI")
 
     monkeypatch.setattr("api.claim_api.extract_claim", fail)

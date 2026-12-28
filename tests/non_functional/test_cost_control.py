@@ -20,7 +20,9 @@ def fake_model(monkeypatch, reply):
     def fake_create(**kwargs):
         calls.append(kwargs)
         message = SimpleNamespace(content=reply)
-        usage = SimpleNamespace(total_tokens=15)
+        usage = SimpleNamespace(
+            prompt_tokens=10, completion_tokens=5, prompt_tokens_details=None
+        )
         return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
     fake_client = SimpleNamespace(

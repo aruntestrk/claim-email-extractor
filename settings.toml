@@ -1,0 +1,16 @@
+# Settings you can change without touching the code. No keys or passwords here:
+# those live in .env. A change reaches the live site at the next deploy.
+
+# The most we spend on AI calls in a calendar month (UTC), in US dollars.
+# At this total the app refuses new requests until the next month.
+[budget]
+monthly_usd = 5.00
+
+# US dollars per 1 million tokens, standard rate.
+# OpenAI does not send prices with its replies, so check them here:
+# https://developers.openai.com/api/docs/pricing
+[prices."gpt-6-luna"]
+input = 0.10
+cached_input = 0.01
+output = 0.50
+checked_on = 2026-12-28

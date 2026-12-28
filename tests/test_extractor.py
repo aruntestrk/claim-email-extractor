@@ -22,7 +22,9 @@ def test_good_reply_returns_record(monkeypatch):
 
     def fake_create(**kwargs):
         message = SimpleNamespace(content=reply)
-        usage = SimpleNamespace(total_tokens=15)
+        usage = SimpleNamespace(
+            prompt_tokens=10, completion_tokens=5, prompt_tokens_details=None
+        )
         return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
     fake_client = SimpleNamespace(
@@ -57,7 +59,9 @@ def fake_model(monkeypatch, report_date, late_report):
     def fake_create(**kwargs):
         calls.append(kwargs)
         message = SimpleNamespace(content=reply)
-        usage = SimpleNamespace(total_tokens=15)
+        usage = SimpleNamespace(
+            prompt_tokens=10, completion_tokens=5, prompt_tokens_details=None
+        )
         return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
     fake_client = SimpleNamespace(
@@ -115,7 +119,9 @@ def test_bad_reply_then_good_reply_returns_record(monkeypatch):
     def fake_create(**kwargs):
         message = SimpleNamespace(content=replies[len(calls)])
         calls.append(kwargs)
-        usage = SimpleNamespace(total_tokens=15)
+        usage = SimpleNamespace(
+            prompt_tokens=10, completion_tokens=5, prompt_tokens_details=None
+        )
         return SimpleNamespace(choices=[SimpleNamespace(message=message)], usage=usage)
 
     fake_client = SimpleNamespace(

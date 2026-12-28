@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from extractor import extract_claim
 from models.claimrecord import ClaimRecord
+from usage_store import BudgetExceeded, StoreUnavailable, UsageStore
 
 app = FastAPI(title="Fast API Claim email extractor")
 
@@ -51,12 +52,22 @@ class EmailIn(BaseModel):
 
 @app.post("/extract", dependencies=[Depends(require_api_key)])
 def extract(body: EmailIn) -> ClaimRecord:
+    # The store checks the budget and saves each cost. "api" marks these rows as
+    # live traffic, apart from "eval" and "cli" runs.
+    store = UsageStore.from_env("api")
+    if store is None:
+        # Never run the live API without a spending limit.
+        raise HTTPException(status_code=503, detail="Cost tracking is not set up")
     try:
-       
-        return extract_claim(body.email_text)
+        return extract_claim(body.email_text, store)
     except ValueError:
         # Fixed text: the error can contain the model's reply, with claim details.
         raise HTTPException(status_code=422, detail=EXTRACTION_FAILED)
+    # 503, not 429: slowing down does not help, the service itself is paused.
+    except BudgetExceeded:
+        raise HTTPException(status_code=503, detail="Monthly budget reached")
+    except StoreUnavailable:
+        raise HTTPException(status_code=503, detail="Cost tracking is unavailable")
     except OpenAIError:
                raise HTTPException(status_code=502, detail="Failed to extract claim from AI service")
 

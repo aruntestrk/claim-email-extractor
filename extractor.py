@@ -10,6 +10,12 @@ What it does
     4. If the check fails, sends the error back and asks once more.
     5. Returns a ClaimRecord, or raises a clear error after two failures.
 
+What it does about cost, for every AI call (a retry is a second call)
+    1. Before: store.check_budget() stops us if this month's limit is reached.
+    2. After:  measure_call() turns the token counts into a cost.
+    3. Then:   the cost is logged, and store.save_call() saves it as one row.
+    The next check_budget() adds up those rows, so each call counts at once.
+
 The prompt (in prompts/few_shot.py; prompts/one_shot.py is kept for study)
     - Names each field and its format, and asks for JSON only.
     - Asks for null when something is not in the email.
@@ -28,30 +34,42 @@ How to run
 """
 import sys
 from pathlib import Path
+from uuid import uuid4
+
 from dotenv import load_dotenv
 from openai import OpenAI, OpenAIError
 from pydantic import ValidationError
 
+from costs import get_prices, measure_call
 from models.claimrecord import ClaimRecord
 # If you need the one-shot prompt, use prompts.one_shot
 from prompts.few_shot import SYSTEM_PROMPT
+from usage_store import BudgetExceeded, StoreUnavailable, UsageStore
+
+MODEL = "gpt-6-luna"  # its prices are in settings.toml
 
 
-def extract_claim(email_text: str) -> ClaimRecord:
+def extract_claim(email_text: str, store: UsageStore | None = None) -> ClaimRecord:
     """Extract a checked claim record from one email, retrying once.
 
     Args:
         email_text: the email, including its subject and date.
+        store: checks the budget and saves each cost. Without one, costs are only logged.
 
     Returns:
         A ClaimRecord that passed all the checks.
 
     Raises:
         ValueError: if the email is empty or both replies fail the checks.
+        BudgetExceeded, StoreUnavailable: from the store, before the model is called.
     """
     # Checked first, so a blank email never costs an API call.
     if not email_text.strip():
         raise ValueError("The email is empty, so the model was not called.")
+
+    # The result is not used here. This only stops us before we pay for a call
+    # whose cost we could not work out, because the model has no price.
+    get_prices(MODEL)
 
     load_dotenv()
     client = OpenAI()
@@ -63,16 +81,33 @@ def extract_claim(email_text: str) -> ClaimRecord:
         {"role": "user", "content": email_text},
     ]
 
+    # A random ID for this email. It is made before the loop, so a call and its
+    # retry share it and the report can show the cost per email.
+    request_id = uuid4()
+
     # Two attempts: the first try and one retry. A fixed limit stops an email
     # that can never pass (no policy number, say) from costing money forever.
     for attempt in range(2):
+        # Why: this is the last moment we can still avoid spending money. It raises
+        # BudgetExceeded at the limit, or StoreUnavailable if the total cannot be read.
+        # Inside the loop, because a retry is a second paid call.
+        if store:
+            store.check_budget()
+
+        # The paid step. The reply holds the answer and the token counts (usage).
         response = client.chat.completions.create(
-            model="gpt-6-luna",
+            model=MODEL,
             messages=messages,
         )
-        # Every call is billed by tokens, so show the usage of each attempt, retry
-        # included. stderr keeps normal output to the record alone.
-        print(f"Attempt {attempt + 1}: {response.usage.total_tokens} tokens", file=sys.stderr)
+        # Log and save the cost before checking the reply, because a bad reply is billed too.
+        # attempt counts from 0, and the record should say 1 or 2.
+        ai_call_record = measure_call(MODEL, attempt + 1, response.usage)
+        # stderr keeps normal output to the record alone.
+        print(ai_call_record.log_line(), file=sys.stderr)
+        # Why: the next check_budget() can only count the calls saved here.
+        # If saving fails, it logs that and carries on: the answer is already paid for.
+        if store:
+            store.save_call(ai_call_record, request_id)
         # content can be None (a refusal, for example); "" fails the check.
         raw_json = response.choices[0].message.content or ""
 
@@ -121,8 +156,8 @@ if __name__ == "__main__":
 
     # Show a failed extraction as a short message, not a traceback.
     try:
-        print(extract_claim(email_text).model_dump_json(indent=2))
-    except ValueError as error:
+        print(extract_claim(email_text, UsageStore.from_env("cli")).model_dump_json(indent=2))
+    except (ValueError, BudgetExceeded, StoreUnavailable) as error:
         raise SystemExit(str(error))
     # OpenAIError is the base class of the library's errors: a missing or wrong
     # key, rate limits and network failures. Catching only this (not Exception)

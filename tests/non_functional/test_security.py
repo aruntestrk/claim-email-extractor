@@ -47,7 +47,7 @@ def test_server_without_a_key_refuses_everyone(monkeypatch):
 
 # NF-04: the caller must never see the AI's raw reply.
 def test_extraction_error_returns_fixed_message(monkeypatch):
-    def raise_value_error(email_text):
+    def raise_value_error(email_text, store):
         raise ValueError("Raw reply: POL-SECRET")
 
     monkeypatch.setattr("api.claim_api.extract_claim", raise_value_error)
@@ -62,7 +62,8 @@ def test_extraction_error_returns_fixed_message(monkeypatch):
 def test_log_never_shows_the_email_or_the_reply(monkeypatch, capsys):
     message = SimpleNamespace(content="REPLY-SECRET")
     reply = SimpleNamespace(
-        choices=[SimpleNamespace(message=message)], usage=SimpleNamespace(total_tokens=15)
+        choices=[SimpleNamespace(message=message)],
+        usage=SimpleNamespace(prompt_tokens=10, completion_tokens=5, prompt_tokens_details=None),
     )
     completions = SimpleNamespace(create=lambda **kwargs: reply)
     fake_client = SimpleNamespace(chat=SimpleNamespace(completions=completions))
@@ -72,5 +73,5 @@ def test_log_never_shows_the_email_or_the_reply(monkeypatch, capsys):
         extract_claim("EMAIL-SECRET")
 
     logged = "".join(capsys.readouterr())
-    assert "15 tokens" in logged
+    assert "input=10" in logged
     assert "SECRET" not in logged

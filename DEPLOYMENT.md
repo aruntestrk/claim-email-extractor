@@ -11,7 +11,17 @@ Do this once. You need a [Vercel](https://vercel.com) account, a GitHub copy (fo
 1. Create a project and an API key for the server, separate from your local one.
 2. Set a monthly budget for the project, and check whether it blocks calls or only sends an alert.
 
-### 2. Vercel project
+### 2. Neon database
+
+The app saves the cost of each AI call here, and stops at the monthly limit in [settings.toml](settings.toml).
+
+1. Create a project at https://neon.com.
+2. Open the **SQL Editor**, paste all of [schema.sql](schema.sql) and run it once.
+3. Click **Connect**, leave **Connection pooling** on, and copy the connection string. It contains the password, so treat it as a key.
+
+The [architecture page](https://claim-email-extractor.vercel.app/architecture#cost) explains each step, branches and the optional MCP connection.
+
+### 3. Vercel project
 
 1. From the repo folder, sign in and create the project:
 
@@ -26,10 +36,11 @@ Do this once. You need a [Vercel](https://vercel.com) account, a GitHub copy (fo
    | --- | --- |
    | `OPENAI_API_KEY` | The server's OpenAI key |
    | `APP_API_KEY` | A new long random string for the server |
+   | `DATABASE_URL` | The Neon connection string. Without it, `/extract` answers 503 |
 
 No build settings are needed. The entry point is set in [pyproject.toml](pyproject.toml).
 
-### 3. GitHub secrets
+### 4. GitHub secrets
 
 1. Create a token at https://vercel.com/account/settings/tokens, scoped to your team, with an expiry date.
 2. Read the two IDs that `vercel link` saved:
@@ -49,11 +60,11 @@ No build settings are needed. The entry point is set in [pyproject.toml](pyproje
 
 Do not commit the `.vercel` folder.
 
-### 4. Your own address
+### 5. Your own address
 
 If your project is not `claim-email-extractor.vercel.app`, change the address in [deploy.yml](.github/workflows/deploy.yml), [test_rate_limit_live.py](tests/non_functional/test_rate_limit_live.py) and the command under [Test the rate limit](#test-the-rate-limit).
 
-### 5. First deploy and rate limit
+### 6. First deploy and rate limit
 
 Deploy as described below, then create the [firewall rule](#rate-limit).
 
@@ -83,6 +94,7 @@ Deploy-on-push is turned off in [vercel.json](vercel.json).
 | `VERCEL_PROJECT_ID` | yes | | |
 | `APP_API_KEY` | yes | yes | yes |
 | `OPENAI_API_KEY` | | yes | yes |
+| `DATABASE_URL` | | yes | yes |
 
 Never put a key in the code or a commit.
 

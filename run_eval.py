@@ -23,6 +23,7 @@ from openai import OpenAIError
 
 from extractor import extract_claim
 from models.claimrecord import ClaimRecord
+from usage_store import BudgetExceeded, StoreUnavailable, UsageStore
 
 EVALS = Path(__file__).parent / "evals"
 TARGET = 23  # of 25, about 90%
@@ -36,7 +37,9 @@ def find_problems(email_path: Path) -> list[str]:
     must_reject = "missing" in expected or "rejected" in expected
 
     try:
-        actual = extract_claim(email_path.read_text(encoding="utf-8"))
+        email_text = email_path.read_text(encoding="utf-8")
+        # Evals use the real AI, so their cost is saved and counts towards the budget.
+        actual = extract_claim(email_text, UsageStore.from_env("eval"))
     except ValueError as error:
         right_reason = (
             not missing or str(error) == f"The email is missing: {', '.join(missing)}"
@@ -88,4 +91,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (BudgetExceeded, StoreUnavailable) as error:
+        # Not the AI's fault, so stop instead of counting emails as wrong.
+        raise SystemExit(f"Eval stopped, no score: {error}")

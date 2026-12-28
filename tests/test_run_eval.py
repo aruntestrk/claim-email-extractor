@@ -22,7 +22,7 @@ def run(monkeypatch, tmp_path):
     """Score one email, with the extractor faked to return or raise `result`."""
 
     def _run(expected, result):
-        def fake_extract(email_text):
+        def fake_extract(email_text, store):
             if isinstance(result, Exception):
                 raise result
             return result

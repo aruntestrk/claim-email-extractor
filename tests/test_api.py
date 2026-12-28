@@ -25,7 +25,7 @@ def test_good_email_returns_200(monkeypatch):
         late_report=False,
     )
     # Patch the name claim_api looks up, so no paid call is made.
-    monkeypatch.setattr("api.claim_api.extract_claim", lambda email_text: record)
+    monkeypatch.setattr("api.claim_api.extract_claim", lambda email_text, store: record)
 
     response = client.post("/extract", json={"email_text": "My car was rear-ended."}, headers=HEADERS)
 
