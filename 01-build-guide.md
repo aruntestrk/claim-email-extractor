@@ -17,7 +17,7 @@ Each day shows its tasks with hours, what is done by tonight, and then the build
 
 1. Put your API key in a .env file, call the model once from a small Python script, and print the reply and the tokens it used. (1.5 h) Video: Piyush, section 15.
 2. Run uv init claim-email-extractor, add the openai (or anthropic) package, python-dotenv, pydantic and pytest. Add .env to .gitignore and commit a .env.example. Add a workflow that runs pytest on every push, and push one passing test. (2 h)
-3. Write 20 short made-up claim emails in samples/, some messy, some missing details, two with tricky dates. Next to each, write the JSON record you expect. This is your test set for the week. (1.5 h)
+3. Write 20 short made-up claim emails in evals/, some messy, some missing details, two with tricky dates. Next to each, write the JSON record you expect. This is your test set for the week. (1.5 h)
 
 ## Mon 28 Dec (5 hours)
 

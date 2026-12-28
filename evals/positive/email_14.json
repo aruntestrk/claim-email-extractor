@@ -1,0 +1,9 @@
+{
+  "claim_type": "home",
+  "policy_number": "POL-12960",
+  "incident_date": "2026-11-02",
+  "report_date": "2026-11-03",
+  "description": "The house was broken into and a television and jewellery were taken.",
+  "amount": 3300,
+  "late_report": false
+}

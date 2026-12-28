@@ -11,7 +11,7 @@ New here? Start with the [knowledge transfer document](docs/KNOWLEDGE_TRANSFER.m
 - **In:** a claim email as plain text, up to 10,000 characters, sent to `POST /extract`.
 - **Out:** a ClaimRecord as JSON: claim type, policy number, incident date, report date, description, amount and whether it was reported late (more than 30 days after the incident).
 
-Example, from [samples/email_01.txt](samples/email_01.txt) (the description wording varies):
+Example, from [evals/positive/email_01.txt](evals/positive/email_01.txt) (the description wording varies):
 
 ```json
 {
@@ -25,7 +25,7 @@ Example, from [samples/email_01.txt](samples/email_01.txt) (the description word
 }
 ```
 
-Only `amount` can be empty. An email with no policy number or date, such as [samples/email_03.txt](samples/email_03.txt), gets a 422.
+Only `amount` can be empty. An email with no policy number or date, such as [evals/negative/neg_06.txt](evals/negative/neg_06.txt), gets a 422.
 
 | Status | Meaning |
 | --- | --- |
@@ -35,7 +35,7 @@ Only `amount` can be empty. An email with no policy number or date, such as [sam
 | 429 | More than 5 requests in 60 seconds from one IP address (live site only) |
 | 502 | The call to OpenAI failed |
 
-Not built yet: the late-report rule, masking of personal details, prompt injection defence, an accuracy score and cost logging. Send made-up emails only.
+Not built yet: masking of personal details, prompt injection defence and cost logging. Send made-up emails only.
 
 ## Try it
 
@@ -102,7 +102,7 @@ You need [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/getting-sta
 To run one email without the API:
 
 ```bash
-uv run python extractor.py samples/email_01.txt
+uv run python extractor.py evals/positive/email_01.txt
 ```
 
 ## Run the tests
@@ -112,6 +112,21 @@ uv run pytest
 ```
 
 The model is faked, so the tests are free and need no keys. One test calls the live site and is skipped unless you ask for it: see [DEPLOYMENT.md](DEPLOYMENT.md#test-the-rate-limit).
+
+## Accuracy score
+
+**25 of 25** test emails fully right on 28 December 2026 (target: 23).
+
+- [evals/positive/](evals/positive/): 18 emails that must give a record. Every field must match except the description, whose wording varies.
+- [evals/negative/](evals/negative/): 7 emails that must be rejected, such as a claim with no policy number.
+
+Each email has its expected result in a `.json` file next to it. The emails are short and made up, so real ones may score lower.
+
+```bash
+uv run python run_eval.py
+```
+
+This uses the real model and makes about 25 paid calls, so it is run by hand after a prompt or model change. The method, the prompt comparison and every test case, including the negative ones, are in the [evals section of the architecture page](https://claim-email-extractor.vercel.app/architecture#evals).
 
 ## Deploy it
 

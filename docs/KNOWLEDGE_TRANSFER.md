@@ -16,6 +16,7 @@ Start here if you are new to the project. An insurance claim email goes in as te
 | Source code | https://github.com/aruntestrk/claim-email-extractor |
 | Live API docs | https://claim-email-extractor.vercel.app/docs |
 | Architecture page | https://claim-email-extractor.vercel.app/architecture |
+| Evals and test cases | https://claim-email-extractor.vercel.app/architecture#evals |
 | User stories | https://github.com/aruntestrk/claim-email-extractor/issues |
 | Test and deploy runs | https://github.com/aruntestrk/claim-email-extractor/actions |
 | Hosting, logs, firewall | https://vercel.com/dashboard (needs project access) |
@@ -46,7 +47,9 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | [prompts/](../prompts/) | The prompt: `few_shot.py` is used by the app, `one_shot.py` is for comparison |
 | [models/claimrecord.py](../models/claimrecord.py) | The record every reply must match |
 | [tests/](../tests/) | Tests with the model faked, plus one opt-in live test |
-| [samples/](../samples/) | Made-up claim emails |
+| [evals/positive/](../evals/positive/) | 18 made-up emails that must give a record, each with its expected `.json` |
+| [evals/negative/](../evals/negative/) | 7 made-up emails that must be rejected, each with its expected `.json` |
+| [run_eval.py](../run_eval.py) | Scores the real model on the 25 emails |
 | [.github/workflows/](../.github/workflows/) | Tests on every push, and the manual deploy |
 
 ## Daily commands
@@ -56,6 +59,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | Install | `uv sync` |
 | Run the API | `uv run fastapi dev api/claim_api.py` |
 | Run the tests | `uv run pytest` |
+| Score the AI (about 25 paid calls) | `uv run python run_eval.py` |
 | Test the live rate limit | `RUN_LIVE_TESTS=1 uv run pytest tests/test_rate_limit_live.py` |
 | Deploy | `gh workflow run deploy.yml` |
 
@@ -63,7 +67,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 
 - Personal details are not masked before the model call.
 - No prompt injection defence yet.
-- No accuracy score or cost logging.
+- No cost logging. The accuracy score covers only 25 short, made-up emails.
 - No timeout set on the model call.
 - A failed smoke test does not roll back the deploy.
 

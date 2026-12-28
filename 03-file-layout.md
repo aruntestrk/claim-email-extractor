@@ -11,7 +11,8 @@ claim-email-extractor/
   pii.py                  mask_pii(): names, emails and phone numbers to placeholders
   api/claim_api.py        FastAPI app with POST /extract
   run_eval.py             runs the 20 sample emails and prints the score
-  samples/                20 emails (email_01.txt ...) and their expected records (email_01.json ...)
+  evals/positive/         18 emails that must give a record, each with its expected .json
+  evals/negative/         7 emails that must be rejected, each with its expected .json
   tests/                  test_smoke.py, test_extractor.py, test_pii.py, test_injection.py, test_api.py
   .github/workflows/test.yml   runs pytest on every push
   vercel.json             Vercel settings (deploy-on-push off)

@@ -1,0 +1,9 @@
+{
+  "claim_type": "other",
+  "policy_number": "POL-75512",
+  "incident_date": "2026-06-10",
+  "report_date": "2026-06-12",
+  "description": "The customer dropped their phone in a lake and it no longer works.",
+  "amount": 899,
+  "late_report": false
+}

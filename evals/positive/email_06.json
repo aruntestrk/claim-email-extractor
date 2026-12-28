@@ -1,0 +1,9 @@
+{
+  "claim_type": "motor",
+  "policy_number": "POL-27716",
+  "incident_date": "2026-10-03",
+  "report_date": "2026-10-05",
+  "description": "The car hit a kangaroo, damaging the front bumper and radiator.",
+  "amount": 3870,
+  "late_report": false
+}

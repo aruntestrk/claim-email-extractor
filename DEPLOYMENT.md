@@ -68,7 +68,7 @@ The [workflow](.github/workflows/deploy.yml) runs three jobs, and each one start
 | --- | --- |
 | `test` | Runs pytest with the model faked |
 | `deploy` | Deploys `main` to Vercel production |
-| `smoke-test` | Checks the live API: no key gives 401, and `samples/email_01.txt` gives 200. Makes a paid model call |
+| `smoke-test` | Checks the live API: no key gives 401, and `evals/positive/email_01.txt` gives 200. Makes a paid model call |
 
 A failed `smoke-test` does not undo the deploy. To go back, use **Instant Rollback** in the Vercel dashboard.
 

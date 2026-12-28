@@ -1,0 +1,9 @@
+{
+  "claim_type": "motor",
+  "policy_number": "POL-84420",
+  "incident_date": "2026-08-19",
+  "report_date": "2026-08-22",
+  "description": "Another driver sideswiped the customer's ute and drove off.",
+  "amount": 2150,
+  "late_report": false
+}

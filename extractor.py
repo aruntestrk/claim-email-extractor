@@ -22,7 +22,7 @@ Errors
     API failures each stop the script with a short message.
 
 How to run
-    uv run python extractor.py samples/email_01.txt
+    uv run python extractor.py evals/positive/email_01.txt
     This reads OPENAI_API_KEY from .env and makes one paid API call, or two if
     the first reply fails the check.
 """

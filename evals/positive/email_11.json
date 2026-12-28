@@ -1,0 +1,9 @@
+{
+  "claim_type": "travel",
+  "policy_number": "POL-20689",
+  "incident_date": "2026-09-01",
+  "report_date": "2026-10-01",
+  "description": "A camera was stolen from a cafe in Rome during a holiday.",
+  "amount": 1150,
+  "late_report": false
+}

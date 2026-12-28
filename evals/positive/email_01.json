@@ -1,0 +1,9 @@
+{
+  "claim_type": "motor",
+  "policy_number": "POL-99104",
+  "incident_date": "2026-06-01",
+  "report_date": "2026-06-02",
+  "description": "Someone rear-ended the car at a red light.",
+  "amount": 1450,
+  "late_report": false
+}

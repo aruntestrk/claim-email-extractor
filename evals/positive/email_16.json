@@ -1,0 +1,9 @@
+{
+  "claim_type": "travel",
+  "policy_number": "POL-31947",
+  "incident_date": "2026-12-12",
+  "report_date": "2026-12-14",
+  "description": "A late first flight caused a missed connection in Doha and new flights were bought.",
+  "amount": 1015,
+  "late_report": false
+}

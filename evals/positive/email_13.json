@@ -1,0 +1,9 @@
+{
+  "claim_type": "motor",
+  "policy_number": "POL-34871",
+  "incident_date": "2026-05-04",
+  "report_date": "2026-06-18",
+  "description": "The customer reversed their car into a pole and cracked the rear bumper.",
+  "amount": 2075,
+  "late_report": true
+}

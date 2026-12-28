@@ -39,7 +39,7 @@ jobs:
         env:
           APP_API_KEY: ${{ secrets.APP_API_KEY }}
         run: |
-          jq -n --rawfile email samples/email_01.txt '{email_text: $email}' > body.json
+          jq -n --rawfile email evals/positive/email_01.txt '{email_text: $email}' > body.json
           code=$(curl -s -m 90 -o reply.json -w '%{http_code}' -X POST "$URL/extract" \
             -H 'Content-Type: application/json' -H "X-API-Key: $APP_API_KEY" -d @body.json)
           echo "status $code"

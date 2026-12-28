@@ -1,0 +1,9 @@
+{
+  "claim_type": "travel",
+  "policy_number": "POL-73390",
+  "incident_date": "2026-10-09",
+  "report_date": "2026-10-14",
+  "description": "The customer slipped by a hotel pool in Bali and needed stitches in their foot.",
+  "amount": 640,
+  "late_report": false
+}

@@ -18,7 +18,7 @@ Production first:
 Then added to the live version, one story at a time:
 
 - [ ] Few-shot examples and a chain-of-thought step for the late-report rule are in the prompt
-- [ ] 20 made-up claim emails and their expected records are in samples/
+- [ ] 25 made-up claim emails and their expected results are in evals/
 - [ ] At least 18 of the 20 sample emails come out fully right, and the score is in the README
 - [ ] Each call's tokens and cost are logged
 - [ ] 5 prompt-injection emails are blocked, each with a test
