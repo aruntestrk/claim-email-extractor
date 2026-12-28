@@ -132,6 +132,17 @@ uv run python run_eval.py
 
 This uses the real model and makes about 25 paid calls, and its last line shows the cost. Run it by hand after a prompt or model change. The method, the prompt comparison and every test case, including the negative ones, are in the [evals section of the architecture page](https://claim-email-extractor.vercel.app/architecture#evals).
 
+## Prompting techniques
+
+| Technique | Where |
+| --- | --- |
+| Persona, few-shot and chain-of-thought steps | [prompts/few_shot.py](prompts/few_shot.py), used by the app |
+| One-shot, for comparison | [prompts/one_shot.py](prompts/one_shot.py) |
+| Chain-of-thought one step per call, with structured outputs | [prompting_practice/auto_cot.py](prompting_practice/auto_cot.py), study only |
+| Persona, for tone | [prompting_practice/persona_prompting.py](prompting_practice/persona_prompting.py), study only |
+
+The [prompting practice guide](prompting_practice/README.md) explains the two study scripts line by line, with a quiz.
+
 ## What it costs
 
 Each AI call is priced from its token counts and saved in a Postgres database on Neon. Before every call the app adds up the month (UTC), and at the limit it refuses with a 503. The limit ($5) and the prices are in [settings.toml](settings.toml).

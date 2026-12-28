@@ -18,6 +18,7 @@ Start here if you are new to the project. An insurance claim email goes in as te
 | Architecture page | https://claim-email-extractor.vercel.app/architecture |
 | Testing handbook | https://claim-email-extractor.vercel.app/architecture#testing |
 | Evals and test cases | https://claim-email-extractor.vercel.app/architecture#evals |
+| Prompting techniques | https://claim-email-extractor.vercel.app/architecture#prompting |
 | Cost control: diagram, setup, questions | https://claim-email-extractor.vercel.app/architecture#cost |
 | User stories | https://github.com/aruntestrk/claim-email-extractor/issues |
 | Test and deploy runs | https://github.com/aruntestrk/claim-email-extractor/actions |
@@ -55,6 +56,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | [schema.sql](../schema.sql) | The `ai_calls` table |
 | [cost_report.py](../cost_report.py) | Shows the spending |
 | [prompts/](../prompts/) | The prompt: `few_shot.py` is used by the app, `one_shot.py` is for comparison |
+| [prompting_practice/](../prompting_practice/README.md) | Study scripts for chain-of-thought and persona prompts. The app does not use them |
 | [models/claimrecord.py](../models/claimrecord.py) | The record every reply must match |
 | [tests/](../tests/) | Functional tests with the model faked |
 | [tests/non_functional/](../tests/non_functional/) | Security, privacy, cost, size limit, resilience and the opt-in live rate limit test |
@@ -71,6 +73,7 @@ If the reply fails the schema check, it is sent back to the model once. There is
 | Run the API | `uv run fastapi dev api/claim_api.py` |
 | Run the tests | `uv run pytest` |
 | Score the AI (about 25 paid calls) | `uv run python run_eval.py` |
+| Try the prompting scripts (paid, not in the cost report) | `uv run python prompting_practice/auto_cot.py` |
 | See the spending (free) | `uv run python cost_report.py` |
 | Test the live rate limit | `RUN_LIVE_TESTS=1 uv run pytest tests/non_functional/test_rate_limit_live.py` |
 | Deploy | `gh workflow run deploy.yml` |
